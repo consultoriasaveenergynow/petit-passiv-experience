@@ -141,6 +141,10 @@ body:not(.lista) #touch{display:block}
 }
 @media (max-width:640px){#panel{top:28%;border-radius:18px 18px 0 0;transform:translateY(105%)}#panel.on{transform:none}#brand small{display:none}}
 body.calma *{transition:none!important;animation:none!important}
+
+/* v0.5.2c (Andreu, móvil): al mantener pulsado un control no debe salir «Copiar / Consultar / Traducir» ni quedar texto marcado */
+#touch,#touch *,canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+button,#bar,#bar *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 </style>
 </head>
 <body>
@@ -2038,6 +2042,7 @@ function iniciar3D(THREE, AD) {
     ventana('🎮', 'Minijuegos', `🌀 Portal (atraviesa el espejo del dormitorio): aprende los controles y echa una carrera fácil contra otro dron.\n🏎 Carrera en la encimera: 3 vueltas contra 3 rivales, con obstáculos, nitro y misiles.${r1 ? ' Récord ' + reloj(r1) + '.' : ''}\n❄ Oleadas de frío: dispara a las corrientes de aire frío antes de que enfríen la casa.${r2 ? ' Récord ' + '★'.repeat(r2) + '.' : ''}\n🧩 Conductos: gira las piezas y lleva el aire del recuperador a cada rejilla.${r3 ? ' Récord ' + '★'.repeat(r3) + '.' : ''}\n\nEsc para salir de un juego.`,
       [['🌀 Portal: aprende a volar', () => portal.empezar(), true], ['🏎 Carrera', () => carrera.empezar(), true], ['❄ Oleadas', () => oleadas.empezar(), true], ['🧩 Conductos', () => conductos.empezar(), true], ['Cerrar', () => { pausado = false; }]]); }
   addEventListener('keydown', e => { if (e.code === 'Escape' && JG.on) { salirJuego('Juego cancelado'); } });
+  for (const ev of ['contextmenu', 'selectstart']) document.addEventListener(ev, e => { const t = e.target; if (t && t.closest && (t.closest('#touch') || t.closest('button') || t.tagName === 'CANVAS')) e.preventDefault(); }, { passive: false }); // v0.5.2c: sin menú de copiar/traducir al mantener pulsado
   const chispa = (pos, color = 0xffa040, esc = 0.05) => { const b = new THREE.Mesh(gEx, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })); b.position.copy(pos); b.scale.setScalar(esc * 0.2); scene.add(b); CHISPAS.push({ b, t: 0, esc }); };
   const CHISPAS = []; const tChispas = dt => { for (const c of CHISPAS.slice()) { c.t += dt; const k = c.t / 0.35; c.b.scale.setScalar(c.esc * (0.2 + 0.8 * Math.min(1, k))); c.b.material.opacity = Math.max(0, 0.9 * (1 - k)); if (k >= 1) { scene.remove(c.b); c.b.material.dispose(); CHISPAS.splice(CHISPAS.indexOf(c), 1); } } };
   const mando = () => { const k = c => keys.has(c) ? 1 : 0; return { acel: Math.min(1, k('KeyW') + k('ArrowUp') + Math.max(0, -joy.y * 1.4)), freno: Math.min(1, k('KeyS') + k('ArrowDown') + Math.max(0, joy.y * 1.4)), giro: THREE.MathUtils.clamp(k('KeyD') + k('ArrowRight') - k('KeyA') - k('ArrowLeft') + joy.x, -1, 1), nitro: !!(k('KeyN') || k('AltLeft') || k('AltRight') || k('ShiftLeft') || tbtn.nitro), fuego: !!(k('Space') || tbtn.fuego) }; };
