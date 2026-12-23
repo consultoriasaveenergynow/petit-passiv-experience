@@ -146,7 +146,7 @@ body.calma *{transition:none!important;animation:none!important}
 <body>
 <div id="app" aria-hidden="true"></div>
 <div id="bar">
- <div id="brand" title="Petit-Passiv Experience">Petit-Passiv<small>v0.4.9 · misión: la lista de pruebas de Petit-Passiv</small></div>
+ <div id="brand" title="Petit-Passiv Experience">Petit-Passiv<small>v0.5.0 · misión: la lista de pruebas de Petit-Passiv</small></div>
  <div id="prog" aria-live="polite"><span id="progt">0/5</span><i><b id="progb"></b></i></div>
  <button class="tb" id="bTour" title="Recorrido guiado">Recorrido</button>
  <button class="tb" id="bLista" title="Lista y plano">Lista</button>
@@ -537,7 +537,15 @@ function iniciar3D(THREE, AD) {
   const cLadrillo = lienzo(512, 512, (g, w, h) => { g.fillStyle = '#d9cdb8'; g.fillRect(0, 0, w, h); const bh = h / 16, bw = w / 4; for (let r = 0; r < 16; r++) for (let c = -1; c < 5; c++) { const x = c * bw + (r % 2) * bw / 2; g.fillStyle = `hsl(${30 + rnd() * 10},${25 + rnd() * 15}%,${80 + rnd() * 8}%)`; g.fillRect(x + 3, r * bh + 3, bw - 6, bh - 6); } });
   const cTerrazo = lienzo(256, 256, (g, w, h) => { g.fillStyle = '#9b9d9e'; g.fillRect(0, 0, w, h); for (let i = 0; i < 2500; i++) { const v = 60 + rnd() * 150; g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2, 1 + rnd() * 2); } });
   const cMarmol = lienzo(512, 256, (g, w, h) => { g.fillStyle = '#17181a'; g.fillRect(0, 0, w, h); for (let i = 0; i < 30; i++) { g.strokeStyle = `rgba(220,220,220,${0.1 + rnd() * 0.3})`; g.lineWidth = 0.5 + rnd(); g.beginPath(); let x = rnd() * w, y = rnd() * h; g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (rnd() - 0.3) * 40; y += (rnd() - 0.5) * 30; g.lineTo(x, y); } g.stroke(); } });
-  const cAzulejo = lienzo(256, 256, (g, w, h) => { g.fillStyle = '#f1f0ec'; g.fillRect(0, 0, w, h); g.fillStyle = '#d5d3cc'; for (let r = 0; r < 8; r++) g.fillRect(0, r * 32, w, 1.5); for (let r = 0; r < 8; r++) g.fillRect(((r % 2) * 128 + 0) % w, r * 32, 1.5, 32); });
+  // v0.5.0 (Andreu, lote 11; fotos reales solo como referencia): baño en porcelánico gris piedra cálido con motas oscuras, piezas grandes 120 × 60 cm con juntas finas claras
+  const motas = (g, w, h, n, cols) => { for (let k = 0; k < n; k++) { g.fillStyle = cols[k % cols.length]; const r = 0.6 + Math.pow(rnd(), 3) * 3; g.beginPath(); g.ellipse(rnd() * w, rnd() * h, r, r * (0.6 + rnd() * 0.5), rnd() * 3, 0, 7); g.fill(); } };
+  const cAzulejo = lienzo(1024, 1024, (g, w, h) => { g.fillStyle = '#dcd8d0'; g.fillRect(0, 0, w, h); for (let k = 0; k < 60; k++) { g.fillStyle = rnd() < 0.5 ? 'rgba(255,255,250,.08)' : 'rgba(150,140,125,.06)'; g.beginPath(); g.ellipse(rnd() * w, rnd() * h, 40 + rnd() * 140, 20 + rnd() * 80, rnd() * 3, 0, 7); g.fill(); }
+    motas(g, w, h, 2600, ['rgba(70,66,60,.55)', 'rgba(110,104,95,.45)', 'rgba(40,38,35,.6)', 'rgba(245,243,238,.5)']);
+    g.fillStyle = '#ecebe6'; for (let r = 0; r < 4; r++) g.fillRect(0, r * 256, w, 3); for (let r = 0; r < 4; r++) for (const x of [0, 512]) g.fillRect((x + (r % 2) * 256) % w, r * 256, 3, 256); });
+  const cAzulejoR = lienzo(1024, 1024, (g, w, h) => { g.drawImage(cAzulejo, 0, 0); for (let y = 0; y < h; y += 16) { const gr = g.createLinearGradient(0, y, 0, y + 16); gr.addColorStop(0, 'rgba(255,255,255,.22)'); gr.addColorStop(0.5, 'rgba(255,255,255,0)'); gr.addColorStop(0.8, 'rgba(80,72,60,.16)'); gr.addColorStop(1, 'rgba(80,72,60,.05)'); g.fillStyle = gr; g.fillRect(0, y, w, 16); } });
+  const cTerrazoB = lienzo(1024, 1024, (g, w, h) => { g.fillStyle = '#6f7071'; g.fillRect(0, 0, w, h); for (let k = 0; k < 50; k++) { g.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,.04)' : 'rgba(0,0,0,.05)'; g.beginPath(); g.ellipse(rnd() * w, rnd() * h, 60 + rnd() * 160, 40 + rnd() * 100, rnd() * 3, 0, 7); g.fill(); }
+    motas(g, w, h, 5200, ['rgba(215,213,208,.75)', 'rgba(170,168,164,.6)', 'rgba(35,35,36,.55)', 'rgba(240,238,232,.7)']);
+    g.fillStyle = 'rgba(150,150,150,.6)'; g.fillRect(0, 0, w, 2); g.fillRect(0, 512, w, 2); g.fillRect(0, 0, 2, h); });
   // v0.4.8 (Andreu, lote 9; foto de referencia): parquet de roble natural claro, lamas anchas de largos variados, veta catedral, nudos pequeños y barniz brillante
   const cParquet = lienzo(2048, 2048, (g, w, h) => { const filas = 12, lh = h / filas; for (let r = 0; r < filas; r++) { let x = -rnd() * 700; const y0 = r * lh; while (x < w) { const L = 520 + rnd() * 1100, H0 = 30 + rnd() * 9, S = 40 + rnd() * 16, Lz = 60 + rnd() * 12;
       g.fillStyle = `hsl(${H0},${S}%,${Lz}%)`; g.fillRect(x, y0, L, lh);
@@ -547,7 +555,7 @@ function iniciar3D(THREE, AD) {
       const nn = rnd() < 0.7 ? 1 + Math.floor(rnd() * 3) : 0; for (let k = 0; k < nn; k++) { const cx = x + rnd() * L, cy = y0 + 8 + rnd() * (lh - 16), rr = 3 + rnd() * 6; g.fillStyle = 'rgba(70,40,15,.75)'; g.beginPath(); g.ellipse(cx, cy, rr * 1.6, rr, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(90,55,20,.35)'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(cx, cy, rr * 3.2, rr * 2, 0, 0, 7); g.stroke(); } // nudos
       g.fillStyle = 'rgba(70,45,20,.55)'; g.fillRect(x, y0, 2, lh); x += L; } g.fillStyle = 'rgba(70,45,20,.5)'; g.fillRect(0, y0 + lh - 2, w, 2); } });
   const tParquet = T2(cParquet, 1, 1);
-  const tRoble = T2(cRoble, 1, 1), tPino = T2(cPino, 1, 1), tCocina = T2(cCocina, 1, 1), tCorcho = T2(cCorcho, 2, 2), tEstucoB = T2(cEstuco, 3, 3, false), tLadrillo = T2(cLadrillo, 1, 1), tTerrazo = T2(cTerrazo, 3, 3), tMarmol = T2(cMarmol, 2, 1), tAzulejo = T2(cAzulejo, 2, 2);
+  const tRoble = T2(cRoble, 1, 1), tPino = T2(cPino, 1, 1), tCocina = T2(cCocina, 1, 1), tCorcho = T2(cCorcho, 2, 2), tEstucoB = T2(cEstuco, 3, 3, false), tLadrillo = T2(cLadrillo, 1, 1), tTerrazo = T2(cTerrazo, 3, 3), tMarmol = T2(cMarmol, 2, 1), tAzulejo = T2(cAzulejo, 1, 1);
   const tCorchoB = T2(cCorcho, 2, 2, false);
   const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85, ...o });
   // material con textura «a escala»: repetimos según el tamaño de cada caja (ver cajaT)
@@ -564,7 +572,7 @@ function iniciar3D(THREE, AD) {
     g.strokeStyle = 'rgba(50,48,45,.5)'; g.lineWidth = 1.2; for (let i = 0; i < 5; i++) { let x = rnd() * w, y = rnd() * h; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 8; k++) { x += (rnd() - 0.5) * 50; y += (rnd() - 0.5) * 50; g.lineTo(x, y); } g.stroke(); } });
   mat.patio = M(0xffffff, { map: T2(cPatio, 1, 1), roughness: 0.92 });
   const RETEX = new Set([mat.suelo, mat.pino, mat.cocina, mat.corcho, mat.ladrillo, mat.terrazo, mat.marmol, mat.azulejo, mat.patio]);
-  const ESC = new Map([[mat.suelo, 2], [mat.pino, 0.9], [mat.cocina, 0.6], [mat.corcho, 1], [mat.ladrillo, 1.6], [mat.terrazo, 1.2], [mat.marmol, 1.5], [mat.azulejo, 0.8], [mat.patio, 1.6]]);
+  const ESC = new Map([[mat.suelo, 2], [mat.pino, 0.9], [mat.cocina, 0.6], [mat.corcho, 1], [mat.ladrillo, 1.6], [mat.terrazo, 1.2], [mat.marmol, 1.5], [mat.azulejo, 2.4], [mat.patio, 1.6]]);
   // geometría de caja con UV en metros (la textura conserva su escala real en cualquier tamaño)
   const geoMetros = (w, h, d, m) => { const g = new THREE.BoxGeometry(w, h, d); if (!RETEX.has(m)) return g; const s = ESC.get(m) || 1, uv = g.attributes.uv, n = g.attributes.normal;
     for (let i = 0; i < uv.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)); const [u, v] = ax > 0.5 ? [d, h] : ay > 0.5 ? [w, d] : [w, h]; uv.setXY(i, uv.getX(i) * u / s, uv.getY(i) * v / s); } return g; };
@@ -644,7 +652,7 @@ function iniciar3D(THREE, AD) {
     // v0.4.7 (Andreu, lote 8; fotos de la cocina y la fachada): el corcho llega hasta una jamba fina de pino (2,5 cm) en todo el perímetro de las ventanas
     for (const [x0, x1, h0, h1] of [[0, 0.315, 0, H], [0.315, 0.355, 0, 2.38], [2.415, 2.62, 0, H], [0.315, 2.415, 3.63, H], [0.355, 1.355, 2.125, 2.38], [1.355, 1.425, 0, 2.38], [1.425, 2.415, 0, 0.825], [1.425, 2.415, 2.175, 2.38]]) cp(x0, x1, 0, 0.006, h0, h1, mat.corcho, false);
     { const m = 0.025, pi = mat.pino; for (const [x0, x1, h0, h1] of [[1.45, 2.39, 0.85, 2.15], [0.34, 2.39, 2.405, 3.605]]) { cp(x0 - m, x1 + m, 0, 0.012, h1, h1 + m, pi, false); cp(x0 - m, x0, 0, 0.012, h0, h1, pi, false); cp(x1, x1 + m, 0, 0.012, h0, h1, pi, false); cp(x0 - m, x1 + m, -0.04, 0.03, h0 - m, h0, pi, false); } } // tapajuntas y alféizar de pino
-    cp(2.62, 3.04, 0, 0.006, 0, 2.25, mat.corcho, false); cp(3.12, 4.47, 0, 0.006, 0, 2.25, mat.azulejo, false); // al final de la cocina sigue el corcho; en el baño, alicatado
+    cp(2.62, 3.04, 0, 0.006, 0, 2.25, mat.corcho, false); { const tR = T2(cAzulejoR, 1.35 / 2.4, 2.25 / 2.4); cp(3.12, 4.47, 0, 0.006, 0, 2.25, new THREE.MeshStandardMaterial({ map: tR, bumpMap: tR, bumpScale: 1.5, roughness: 0.45 }), false); } // v0.5.0: pared del fondo de la ducha con la misma pieza en relieve de listones // al final de la cocina sigue el corcho; en el baño, alicatado
     for (const h of huecos) { const w = h.x1 - h.x0, hh = h.h1 - h.h0, cx = (h.x0 + h.x1) / 2 - A / 2, cy = (h.h0 + h.h1) / 2, z = F / 2 + 0.2;
       // forro de madera de pino en el hueco (fotos)
       if (h.tipo !== 'paves') { caja(w, 0.03, E - 0.2, mat.pino, cx, h.h1 + 0.015, F / 2 + (E - 0.2) / 2, false); caja(0.03, hh, E - 0.2, mat.pino, cx - w / 2 - 0.015, cy, F / 2 + (E - 0.2) / 2, false); caja(0.03, hh, E - 0.2, mat.pino, cx + w / 2 + 0.015, cy, F / 2 + (E - 0.2) / 2, false); if (!h.tipo) caja(w, 0.03, E - 0.2, mat.pino, cx, h.h0 - 0.015, F / 2 + (E - 0.2) / 2, false); }
@@ -849,7 +857,18 @@ function iniciar3D(THREE, AD) {
     const pv = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: T2(cvP, 1, 1), roughness: 0.08, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.03 });
     cp(2.455, 2.985, 1.2, 1.8, 0.92, 0.924, M(0x1a1b1d, { roughness: 0.3, metalness: 0.5 }), false); // bisel
     const [px, pz] = W(2.72, 1.5); const pl = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.516), pv); pl.rotation.x = -Math.PI / 2; pl.rotation.z = -Math.PI / 2; pl.position.set(px, 0.9245, pz); pl.receiveShadow = true; scene.add(pl); }
-  cp(2.43, 2.44, 1.33, 1.67, 0.2, 0.78, mat.pantalla, false); // horno
+  { // v0.5.0 (Andreu, lote 11; referencias): horno empotrado de 60 cm, frontal de vidrio negro, franja de mandos con dos mandos de acero y display, tirador de acero cepillado; sin marca
+    const vn = new THREE.MeshPhysicalMaterial({ color: 0x0b0b0c, roughness: 0.06, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.03 }), ac = new THREE.MeshPhysicalMaterial({ color: 0xb8bbbe, metalness: 0.95, roughness: 0.32 });
+    cp(2.425, 2.44, 1.2, 1.8, 0.2, 0.79, M(0x111214, { roughness: 0.5 }), false); // marco
+    cp(2.418, 2.425, 1.215, 1.785, 0.21, 0.665, vn, false); // puerta de vidrio
+    const cR = lienzo(256, 192, (g, w, h) => { g.fillStyle = '#0b0b0c'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(90,90,95,.35)'; g.lineWidth = 2; for (let y = 50; y < h - 30; y += 28) { g.beginPath(); g.moveTo(30, y); g.lineTo(w - 30, y); g.stroke(); } g.strokeStyle = 'rgba(70,70,75,.3)'; g.strokeRect(24, 24, w - 48, h - 48); });
+    { const [a, b] = W(2.4175, 1.5); const pm = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.3), new THREE.MeshBasicMaterial({ map: T2(cR, 1, 1), transparent: true, opacity: 0.35 })); pm.rotation.y = -Math.PI / 2; pm.position.set(a, 0.43, b); scene.add(pm); } // rejilla interior apenas visible
+    cp(2.42, 2.425, 1.215, 1.785, 0.675, 0.785, M(0x1a1b1e, { roughness: 0.35, metalness: 0.4 }), false); // franja de mandos
+    const cD = lienzo(128, 40, (g, w, h) => { g.fillStyle = '#050505'; g.fillRect(0, 0, w, h); g.fillStyle = '#e8eef5'; g.font = '600 26px monospace'; g.textAlign = 'center'; g.fillText('12:25', w / 2, 30); });
+    { const [a, b] = W(2.419, 1.5); const dp = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.028), new THREE.MeshBasicMaterial({ map: T2(cD, 1, 1) })); dp.rotation.y = -Math.PI / 2; dp.position.set(a, 0.73, b); scene.add(dp); }
+    for (const y of [1.33, 1.67]) { const [a, b] = W(2.405, y); const mk = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.02, 0.025, 28), ac); mk.rotation.z = Math.PI / 2; mk.position.set(a, 0.73, b); mk.castShadow = true; scene.add(mk); }
+    { const [a, b] = W(2.398, 1.5); const tr = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.016, 0.5), ac); tr.position.set(a, 0.645, b); scene.add(tr); for (const y of [1.27, 1.73]) { const [c, d] = W(2.409, y); const sp = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.012, 0.012), ac); sp.position.set(c, 0.645, d); scene.add(sp); } }
+    cp(2.425, 2.44, 1.2, 1.8, 0.02, 0.195, mat.cocina, false); } // cajón de madera debajo
   { // v0.4.8 (Andreu, lote 9; referencia): pica de acero inoxidable cepillado encastrada, con reborde fino, seno profundo y desagüe cuadrado; grifo negro profesional de muelle (se mantiene negro)
     const ix = new THREE.MeshPhysicalMaterial({ color: 0xc9ccce, metalness: 0.9, roughness: 0.3, clearcoat: 0.2 }), ixo = new THREE.MeshPhysicalMaterial({ color: 0x9fa3a6, metalness: 0.9, roughness: 0.4 });
     cp(2.51, 2.89, 0.18, 0.62, 0.70, 0.712, ixo, false); for (const [x0, x1, y0, y1] of [[2.5, 2.51, 0.17, 0.63], [2.89, 2.9, 0.17, 0.63], [2.5, 2.9, 0.17, 0.18], [2.5, 2.9, 0.62, 0.63]]) cp(x0, x1, y0, y1, 0.70, 0.92, ix, false); // seno
@@ -905,7 +924,9 @@ function iniciar3D(THREE, AD) {
     enchufe(0, 0.014, 2.4, 2.48, 0.3); enchufe(3.026, 3.04, 0.7, 0.86, 1.08); enchufe(3.026, 3.04, 2.1, 2.26, 1.08); enchufe(1.355, 1.425, 0, 0.014, 1.05); enchufe(4.606, 4.62, 4.46, 4.54, 1.05); }
   cp(2.435, 2.44, 0.02, 3.0, 0.8, 0.82, M(0x2a2a2a), false); for (let y = 0.62; y < 3.0; y += 0.6) cp(2.437, 2.44, y - 0.002, y + 0.002, 0.1, 0.8, M(0x3a332c), false);
   { const ju = M(0x3a332c); for (const y of [0.62, 1.25, 1.77, 2.29]) cp(2.697, 2.7, y - 0.002, y + 0.002, 1.55, 2.15, ju, false); cp(2.697, 2.7, 1.25, 2.29, 1.948, 1.952, ju, false); cp(2.697, 2.7, 1.25, 1.77, 1.548, 1.552, ju, false); }
-  cp(3.12, A, 0, 3.0, 0, 0.004, mat.terrazo, false);
+  { const tb = T2(cTerrazoB, 1.5 / 1.2, 3.0 / 1.2); cp(3.12, A, 0, 3.0, 0, 0.004, new THREE.MeshPhysicalMaterial({ map: tb, roughness: 0.55, clearcoat: 0.15, clearcoatRoughness: 0.5 }), false); // v0.5.0 (Andreu, lote 11): suelo de porcelánico gris tipo terrazo fino, piezas grandes; ducha enrasada
+    cp(3.62, 4.44, 0.05, 0.1, 0.004, 0.007, new THREE.MeshPhysicalMaterial({ color: 0xb9bcbe, metalness: 0.9, roughness: 0.35 }), false); } // sumidero lineal de acero junto a la pared del fondo
+  cp(3.12, A, 0.006, 3.0, HA - LOSA - 0.126, HA - LOSA - 0.121, M(0xf4f3ef, { roughness: 0.9 }), false); // v0.5.0: techo del baño blanco (foto)
   // trasdosado de instalaciones; v0.2.26 (foto de Andreu): hornacina en la ducha para champú y gel (y 0,15-0,55, h 1,20-1,50, 8 cm de fondo)
   { const yN0 = 0.15, yN1 = 0.55, hN0 = 1.2, hN1 = 1.5, fN = 4.55; cp(4.47, A, 0, yN0, 0, HA - LOSA, mat.azulejo); cp(4.47, A, yN1, 2.96, 0, HA - LOSA, mat.azulejo); cp(4.47, A, yN0, yN1, 0, hN0, mat.azulejo); cp(4.47, A, yN0, yN1, hN1, HA - LOSA, mat.azulejo); cp(fN, A, yN0, yN1, hN0, hN1, M(0xb9b2a6, { roughness: 0.6 }), false);
     const bt = [[0x2f5d7c, 0.24, 0.2], [0xf1efe9, 0.33, 0.16], [0x8a5a2b, 0.43, 0.14]]; for (const [c, y, h] of bt) { const [bx, bz] = W(4.51, y); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.032, h, 16), M(c, { roughness: 0.3 })); b.position.set(bx, hN0 + h / 2, bz); scene.add(b); const t = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.025, 12), M(0x1a1a1a)); t.position.set(bx, hN0 + h + 0.012, bz); scene.add(t); }
