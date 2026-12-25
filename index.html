@@ -150,7 +150,7 @@ button,#bar,#bar *{-webkit-user-select:none;user-select:none;-webkit-touch-callo
 <body>
 <div id="app" aria-hidden="true"></div>
 <div id="bar">
- <div id="brand" title="Petit-Passiv Experience">Petit-Passiv<small>v0.5.3 · misión: la lista de pruebas de Petit-Passiv</small></div>
+ <div id="brand" title="Petit-Passiv Experience">Petit-Passiv<small>v0.5.4 · misión: la lista de pruebas de Petit-Passiv</small></div>
  <div id="prog" aria-live="polite"><span id="progt">🎯 0/34</span><i><b id="progb"></b></i></div>
  <button class="tb" id="bTour" title="Recorrido guiado">Recorrido</button>
  <button class="tb" id="bLista" title="Lista y plano">Lista</button>
@@ -195,7 +195,8 @@ button,#bar,#bar *{-webkit-user-select:none;user-select:none;-webkit-touch-callo
  <p class="lead"><b>Un antiguo local de Barcelona convertido en una vivienda que gasta muy poca energía.</b></p>
  <p>Pilotas una mini nave dentro de la casa real, en 3D.</p>
  <p>Tu misión: encontrar los <b>34 puntos</b> que explican cómo consigue aire limpio y confort. Y hay 4 juegos escondidos.</p>
- <label class="row"><input type="checkbox" id="chkCalma"> Reducir movimiento (sin animaciones ni vuelos automáticos)</label>
+ <label class="row" hidden><input type="checkbox" id="chkCalma"> Reducir movimiento (sin animaciones ni vuelos automáticos)</label><!-- v0.5.4 (Andreu, lote 15): ahora en el Menú -->
+ <label class="row"><input type="checkbox" id="chkLigero"> Modo ligero, para móviles y ordenadores poco potentes</label>
  <p id="load" aria-live="polite">Preparando…</p>
  <div class="row"><button class="pri" id="go" disabled style="font-size:21px;padding:14px 40px;flex:1 1 100%">Empezar</button></div>
  <details id="ctlD" style="margin:10px 0;text-align:left"><summary style="cursor:pointer;font-weight:700">Ver controles</summary>
@@ -487,6 +488,10 @@ function animar(cv) {
 /* =========================================================
    5. AJUSTES, INICIO Y DETECCIÓN DE 3D (con alternativa)
    ========================================================= */
+// v0.5.4 (Andreu, lote 15): modo ligero = menos resolución, sin sombras y sin oclusión ambiental. Se guarda en este navegador.
+let LIGERO = /[?&]ligero=1/.test(location.search); try { if (localStorage.getItem('ppx-ligero') === '1') LIGERO = true; } catch (e) {}
+$('#chkLigero').checked = LIGERO;
+$('#chkLigero').onchange = e => { LIGERO = e.target.checked; try { localStorage.setItem('ppx-ligero', LIGERO ? '1' : '0'); } catch (er) {} if (window.PP3D && PP3D.ligero) PP3D.ligero(LIGERO); };
 const aplicaCalma = () => { document.body.classList.toggle('calma', estado.calma); $('#chkCalma').checked = estado.calma; };
 $('#chkCalma').onchange = e => { estado.calma = e.target.checked; guarda(); aplicaCalma(); };
 aplicaCalma(); progreso();
@@ -511,7 +516,7 @@ else {
 function iniciar3D(THREE, AD) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   if (!renderer.getContext()) throw new Error('sin contexto WebGL');
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  const dprBase = () => LIGERO ? Math.min(devicePixelRatio, 1) * 0.8 : Math.min(devicePixelRatio, 2); renderer.setPixelRatio(dprBase()); renderer.setSize(innerWidth, innerHeight); renderer.shadowMap.enabled = !LIGERO; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   $('#app').appendChild(renderer.domElement);
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0xb7cfe0);
   const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.02, 80); camera.rotation.order = 'YXZ';
@@ -620,7 +625,7 @@ function iniciar3D(THREE, AD) {
   cp(-T, A + T, -T, F + T, H + 0.12, H + 0.4, mat.techo, false);
   // forjado existente: vigas de madera pintadas de blanco, paralelas a la fachada, con revoltones encalados entre ellas (fotos)
   cp(0, A, 0, F, H + 0.06, H + 0.12, mat.techo, false);
-  for (let y = 0.28; y < F; y += 0.62) cp(0, A, y - 0.07, y + 0.07, H - 0.06, H + 0.06, mat.viga, false);
+  for (let y = 0.28; y < F; y += 0.62) cpo(0, A, y - 0.07, y + 0.07, H - 0.06, H + 0.06, mat.viga, false); // v0.5.4 (Andreu, lote 15): vigas macizas; el dron sube hasta tocarlas y no las atraviesa
   cp(-T, 0, -0.32, F, 0, H + 0.12, mat.pared, false); cp(A, A + T, -0.32, F, 0, H + 0.12, mat.pared, false); cp(0, A, F, F + T, 0, H + 0.12, mat.pared, false);
   // bandeja de cables en lo alto de la medianera izquierda
   { // v0.4.8 (Andreu, lote 9): bandeja portacables de varilla metálica (genérica, sin marca) con cables; sin el último tramo sobre la mesa del altillo
@@ -666,6 +671,8 @@ function iniciar3D(THREE, AD) {
     for (const [x0, x1, h0, h1] of [[0, 0.315, 0, H], [0.315, 0.355, 0, 2.38], [2.415, 2.62, 0, H], [0.315, 2.415, 3.63, H], [0.355, 1.355, 2.125, 2.38], [1.355, 1.425, 0, 2.38], [1.425, 2.415, 0, 0.825], [1.425, 2.415, 2.175, 2.38]]) cp(x0, x1, 0, 0.006, h0, h1, mat.corcho, false);
     { const m = 0.025, pi = mat.pino; for (const [x0, x1, h0, h1] of [[1.45, 2.39, 0.85, 2.15], [0.34, 2.39, 2.405, 3.605]]) { cp(x0 - m, x1 + m, 0, 0.012, h1, h1 + m, pi, false); cp(x0 - m, x0, 0, 0.012, h0, h1, pi, false); cp(x1, x1 + m, 0, 0.012, h0, h1, pi, false); cp(x0 - m, x1 + m, -0.04, 0.03, h0 - m, h0, pi, false); } } // tapajuntas y alféizar de pino
     cp(2.62, 3.04, 0, 0.006, 0, 2.25, mat.corcho, false); { const tR = T2(cAzulejoR, 1.35 / 2.4, 2.25 / 2.4); cp(3.12, 4.47, 0, 0.006, 0, 2.25, new THREE.MeshStandardMaterial({ map: tR, bumpMap: tR, bumpScale: 1.5, roughness: 0.45 }), false); } // v0.5.0: pared del fondo de la ducha con la misma pieza en relieve de listones // al final de la cocina sigue el corcho; en el baño, alicatado
+    // v0.5.4 (Andreu, lote 15): maneta de ventana genérica, negra como la carpintería y sin marca: roseta y palanca vertical hacia abajo (cerrada)
+    const mMan = M(0x2b2c2f, { roughness: 0.28, metalness: 0.75 }), maneta = (mx, my) => { const zm = F / 2 + 0.2 - 0.045; caja(0.032, 0.075, 0.012, mMan, mx, my, zm - 0.006, false); caja(0.018, 0.018, 0.03, mMan, mx, my + 0.012, zm - 0.02, false); caja(0.02, 0.13, 0.016, mMan, mx, my - 0.045, zm - 0.04, false); };
     for (const h of huecos) { const w = h.x1 - h.x0, hh = h.h1 - h.h0, cx = (h.x0 + h.x1) / 2 - A / 2, cy = (h.h0 + h.h1) / 2, z = F / 2 + 0.2;
       // forro de madera de pino en el hueco (fotos)
       if (h.tipo !== 'paves') { caja(w, 0.03, E - 0.2, mat.pino, cx, h.h1 + 0.015, F / 2 + (E - 0.2) / 2, false); caja(0.03, hh, E - 0.2, mat.pino, cx - w / 2 - 0.015, cy, F / 2 + (E - 0.2) / 2, false); caja(0.03, hh, E - 0.2, mat.pino, cx + w / 2 + 0.015, cy, F / 2 + (E - 0.2) / 2, false); if (!h.tipo) caja(w, 0.03, E - 0.2, mat.pino, cx, h.h0 - 0.015, F / 2 + (E - 0.2) / 2, false); }
@@ -690,11 +697,11 @@ function iniciar3D(THREE, AD) {
         const hj = (gw, gh, m, x, y) => { const o = new THREE.Mesh(new THREE.BoxGeometry(gw, gh, gw === wh ? 0.07 : 0.07), m); o.position.set(x, y, 0); o.castShadow = m !== mat.vidrio; hoja.add(o); };
         { const g = new THREE.Mesh(new THREE.BoxGeometry(wh - 0.1, hh - 0.1, 0.02), mat.vidrio); g.position.set(wh / 2, 0, 0); hoja.add(g); }
         hj(wh, 0.07, mat.marco, wh / 2, hh / 2 - 0.035); hj(wh, 0.07, mat.marco, wh / 2, -hh / 2 + 0.035); hj(0.07, hh, mat.marco, 0.035, 0); hj(0.07, hh, mat.marco, wh - 0.035, 0);
-        { const m = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.14, 0.03), mat.inox); m.position.set(wh - 0.08, -0.05, -0.05); hoja.add(m); }
+        /* v0.5.4 (Andreu, lote 15): quitada la pieza blanca de esta hoja; la maneta va en la otra hoja, junto al montante */ maneta(cx + 0.05, cy);
       } else {
       caja(w, hh, 0.02, mat.vidrio, cx, cy, z, false);
       const marcos = [[w, 0.07, cx, h.h1 - 0.035], [w, 0.07, cx, h.h0 + 0.035], [0.07, hh, cx - w / 2 + 0.035, cy], [0.07, hh, cx + w / 2 - 0.035, cy]];
-      for (const [fw, fh, fx, fy] of marcos) caja(fw, fh, 0.08, mat.marco, fx, fy, z, false); }
+      for (const [fw, fh, fx, fy] of marcos) caja(fw, fh, 0.08, mat.marco, fx, fy, z, false); maneta(cx + w / 2 - 0.035, cy); } // v0.5.4 (Andreu, lote 15): maneta en el lado del marco
       // estor enrollable blanco (fotos)
       if (h.hojas !== 2) caja(w + 0.04, 0.09, 0.09, mat.estor, cx, h.h1 + 0.1, F / 2 - 0.05, false); }
   }
@@ -808,11 +815,11 @@ function iniciar3D(THREE, AD) {
   const yB = CASA.bordeAltillo, xD = CASA.xDorm;
   cpo(0, A, yB, F, HA - LOSA, HA, mat.suelo); cpo(xD, A, 0, yB, HA - LOSA + 0.15, HA + 0.15, mat.suelo); // el dormitorio está un escalón más alto (foto)
   cp(xD, A, 0, yB, HA - LOSA - 0.12, HA - LOSA + 0.15, mat.pino);
-  cp(0, A, yB, yB + 0.16, HA - LOSA - 0.2, HA - LOSA, mat.pino); // jácena de pino en el borde del altillo
-  cp(xD - 0.16, xD, 0, yB, HA - LOSA - 0.2, HA - LOSA, mat.blanco); // canto blanco sobre la cocina
+  cpo(0, A, yB, yB + 0.16, HA - LOSA - 0.2, HA - LOSA, mat.pino); // jácena de pino en el borde del altillo; v0.5.4 (Andreu, lote 15): maciza, el dron no la atraviesa
+  cpo(xD - 0.16, xD, 0, yB, HA - LOSA - 0.2, HA - LOSA, mat.blanco); // canto blanco sobre la cocina (v0.5.4: macizo)
   // techo bajo el altillo: tablero de pino con tira LED (foto)
   cp(0, A, yB, F, HA - LOSA - 0.012, HA - LOSA, mat.pino, false);
-  const ledMat = new THREE.MeshStandardMaterial({ color: 0xfff1d6, emissive: 0xffd9a0, emissiveIntensity: 1.2 }); cp(0.4, A - 0.7, F - 0.08, F - 0.05, HA - LOSA - 0.03, HA - LOSA - 0.015, ledMat, false);
+  const ledMat = new THREE.MeshStandardMaterial({ color: 0xfff1d6, emissive: 0xffd9a0, emissiveIntensity: 1.2 }); for (const [l0, l1] of [[0, 2.543], [2.643, A]]) cp(l0, l1, F - 0.08, F - 0.05, HA - LOSA - 0.03, HA - LOSA - 0.015, ledMat, false); // v0.5.4 (Andreu, lote 15): la tira llega a las dos esquinas, a cada lado del pilar
   // pilares blancos (CAD: 0,10 × 0,10 en x 2,54-2,64)
   cpo(2.543, 2.643, 4.37, 4.47, 0, HA - LOSA - 0.2, mat.blanco); cpo(2.543, 2.643, 4.37, 4.47, HA, H, mat.blanco);
   cpo(2.543, 2.643, 6.74, 6.84, 0, HA - LOSA, mat.blanco); // v0.4.9 (Andreu, lote 10): en el altillo este pilar no existe
@@ -935,9 +942,9 @@ function iniciar3D(THREE, AD) {
   // baño (CAD): tabique y = 3,00-3,05 con hueco de puerta corredera x 3,12-3,73
   cpo(3.73, A, 3.0, 3.05, 0, HA - LOSA, mat.blanco); cpo(3.12, 3.73, 3.0, 3.05, 2.12, HA - LOSA, mat.blanco);
   // puerta corredera tipo granero: SIEMPRE abierta (v0.2), desplazada sobre el tabique; el hueco 3,12-3,73 queda libre
-  cpo(3.76, 4.58, 3.06, 3.1, 0.05, 2.12, mat.cocina); cp(3.05, 4.62, 3.1, 3.12, 2.13, 2.15, mat.negro); cp(3.8, 3.82, 3.1, 3.13, 0.9, 1.3, mat.negro, false);
-  for (const x of [3.8, 4.5]) cp(x - 0.02, x + 0.02, 3.09, 3.12, 2.08, 2.16, mat.negro, false);
-  { const ju = M(0x6e5f4e, { roughness: 0.9 }); for (const h of [0.46, 0.87, 1.28, 1.69]) cp(3.77, 4.57, 3.1, 3.103, h - 0.004, h + 0.004, ju, false); } // tablas horizontales de la puerta granero (foto f1)
+  cpo(3.76, 4.43, 3.06, 3.1, 0.05, 2.12, mat.cocina); /* v0.5.4 (Andreu, lote 15): la hoja acaba antes del conducto de la ventilación adicional */ cp(3.05, 4.62, 3.1, 3.12, 2.13, 2.15, mat.negro); cp(3.8, 3.82, 3.1, 3.13, 0.9, 1.3, mat.negro, false);
+  for (const x of [3.86, 4.36]) cp(x - 0.02, x + 0.02, 3.09, 3.12, 2.08, 2.16, mat.negro, false);
+  { const ju = M(0x6e5f4e, { roughness: 0.9 }); for (const h of [0.46, 0.87, 1.28, 1.69]) cp(3.77, 4.42, 3.1, 3.103, h - 0.004, h + 0.004, ju, false); } // tablas horizontales de la puerta granero (foto f1)
   obst(xD, A, 0, yB, HA - LOSA - 0.12, HA - LOSA + 0.15); // techo bajo del baño y la cocina (bajo el dormitorio)
   // extracción del baño (rejilla redonda en el techo) y campana integrada de la cocina
   { const [ex, ez] = W(3.22, 0.11); /* v0.4.6 (Andreu, lote 7): en el rincón del techo */ const r = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.02, 24), mat.blanco); r.position.set(ex, HA - LOSA - 0.13, ez); scene.add(r); const c = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.022, 20), M(0x55585c)); c.position.set(ex, HA - LOSA - 0.135, ez); scene.add(c); }
@@ -1022,14 +1029,19 @@ function iniciar3D(THREE, AD) {
     // toma de extracción del salón mirando hacia abajo; un ramal entra en el baño (toma sobre la Aquarea) y el otro sube al altillo junto al canto del forjado
     const tg = M(0x9a9ea3, { roughness: 0.55, metalness: 0.35 }), hc = 1.99, yc = 3.19, R = 0.05; /* v0.4.9 (Andreu, lote 10): conducto más bajo, sin tocar la madera del techo */ // bajo el techo bajo (2,13 m) y por delante de la puerta corredera
     const tramo = pts => { const c = new THREE.CatmullRomCurve3(pts.map(([x, y, h]) => { const [a, z] = W(x, y); return new THREE.Vector3(a, h, z); }), false, 'catmullrom', 0.05); const m = new THREE.Mesh(new THREE.TubeGeometry(c, pts.length * 24, R, 14, false), tg); m.castShadow = true; scene.add(m); return m; };
-    tramo([[4.56, 3.02, hc], [4.5, yc, hc], [4.5, yc + 0.12, hc]]); // v0.4.9 (Andreu, lote 10): sin el ramal con abrazaderas hacia el baño; el conducto sale del tabique
+    tramo([[4.5, 2.66, hc], [4.5, 2.9, hc], [4.5, yc, hc], [4.5, yc + 0.12, hc]]); // v0.5.4 (Andreu, lote 15): el conducto sigue recto, atraviesa el tabique y entra en el baño
+    { // v0.5.4 (Andreu, lote 15): en el baño termina en una rejilla de extracción de lamas, igual que la de encima de la lavadora (sustituye a la boca redonda del techo)
+      const yr = 2.58, hr = hc - 0.02; const [a, z] = W(4.5, yr); const ca = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 0.17), mat.blanco); ca.position.set(a, hr, z); ca.castShadow = true; scene.add(ca);
+      const fr = M(0xf3f3f1, { roughness: 0.4 }), ra = M(0x6a6d71, { roughness: 0.6 }); caja(0.012, 0.2, 0.19, fr, a - 0.075, hr, z, false); for (let k = 0; k < 7; k++) caja(0.014, 0.008, 0.15, ra, a - 0.078, hr - 0.07 + k * 0.023, z, false);
+      { const co = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.008, R + 0.008, 0.025, 20), mat.blanco); co.rotation.x = Math.PI / 2; const [, zc] = W(4.5, yr + 0.095); co.position.set(a, hc, zc); scene.add(co); } // collarín
+      obst(4.42, 4.6, yr - 0.09, 3.0, hr - 0.11, HA - LOSA - 0.12); }
     // v0.4.8 (Andreu, lote 9): sin el tramo que subía por el canto del forjado; el conducto sigue en horizontal bajo el techo y sube escondido dentro del armario del altillo
     tramo([[4.5, yc, hc], [4.5, 3.6, hc], [4.5, 4.55, hc], [4.5, 4.72, hc + 0.06], [4.5, 4.8, HA - LOSA + 0.02]]); obst(4.42, 4.6, 3.19, 4.85, hc - 0.06, HA - LOSA);
     { // v0.4.9 (Andreu, lote 10): bajante corta sobre la lavadora con rejilla de extracción vertical (mira al salón)
       const yb = 4.0, hb = 1.86; tramo([[4.5, yb, hc], [4.5, yb, hb + 0.14]]); const [a, z] = W(4.5, yb); const ca = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.24, 0.18), mat.blanco); ca.position.set(a, hb, z); ca.castShadow = true; scene.add(ca);
       const fr = M(0xf3f3f1, { roughness: 0.4 }), ra = M(0x6a6d71, { roughness: 0.6 }); caja(0.012, 0.22, 0.2, fr, a - 0.075, hb, z, false); for (let k = 0; k < 8; k++) caja(0.014, 0.008, 0.16, ra, a - 0.078, hb - 0.08 + k * 0.023, z, false); obst(4.42, 4.6, yb - 0.1, yb + 0.1, hb - 0.12, hc); }
     // v0.4.9: quitada la boca de extracción del salón al final del ramal (no existe)
-    { const [a, z] = W(4.15, 2.7); const r = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.02, 24), mat.blanco); r.position.set(a, HA - LOSA - 0.13, z); scene.add(r); const c = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.022, 20), M(0x55585c)); c.position.set(a, HA - LOSA - 0.135, z); scene.add(c); } // toma del baño, sobre la Aquarea
+    // v0.5.4 (Andreu, lote 15): quitada la boca redonda del techo del baño (sobre la Aquarea); ahora es la rejilla de lamas al final del conducto
     
     { // v0.4.8 (Andreu, lote 9): en el altillo solo se ve el tramo que sale por encima del armario hasta el techo y la toma de extracción redonda en su lateral (lado del lavamanos)
       tramo([[4.12, 4.66, H - 0.2], [4.12, 4.66, H + 0.02]]); // v0.4.9 (Andreu, lote 10): la toma está en la pared del lavamanos; un tramo corto horizontal visible sale del lateral del armario
@@ -1122,11 +1134,11 @@ function iniciar3D(THREE, AD) {
     // v0.4.3 (Andreu): cama más realista: colchón con vivo, edredón mullido que cae por los lados con arrugas, embozo blanco, almohadas hinchadas, 2 cojines de terciopelo y manta de punto a los pies
     cr(2.97, 4.33, 0.06, 2.04, hD + 0.35, hD + 0.52, 0.05, M(0xf2efe8, { roughness: 0.92 })); // colchón
     for (const h of [hD + 0.36, hD + 0.515]) cr(2.965, 4.335, 0.055, 2.045, h - 0.004, h + 0.004, 0.004, M(0xd8d2c6, { roughness: 0.8 })); // vivos del colchón
-    cb(2.9, 4.4, 0.72, 2.12, hD + 0.24, hD + 0.6, 0.07, tela(0x24467f, 0x9fb7e0), { sx: 40, sz: 40, bulto: 0.025, lado: 0.012, arruga: 0.006, caida: 0.018, seed: 3 }); // edredón azul de terciopelo
-    cb(2.91, 4.39, 0.58, 0.86, hD + 0.53, hD + 0.635, 0.04, algodon, { sx: 30, sz: 8, bulto: 0.01, arruga: 0.004, seed: 5 }); // embozo de la sábana
-    cb(2.92, 4.38, 0.8, 0.95, hD + 0.55, hD + 0.65, 0.045, tela(0x2a4f8f, 0xb4c8ec), { sx: 30, sz: 8, bulto: 0.012, arruga: 0.004, seed: 9 }); // vuelta del edredón
+    const tAz = tela(0x24467f, 0x9fb7e0); cb(2.9, 4.4, 0.03, 2.12, hD + 0.24, hD + 0.6, 0.07, tAz, { sx: 40, sz: 44, bulto: 0.025, lado: 0.012, arruga: 0.006, caida: 0.018, seed: 3 }); // edredón azul de terciopelo; v0.5.4 (Andreu, lote 15): cama hecha, el edredón sube hasta el cabecero
+    for (const [x0, x1, sd] of [[2.99, 3.65, 21], [3.65, 4.31, 23]]) cb(x0, x1, 0.06, 0.46, hD + 0.56, hD + 0.7, 0.06, tAz, { sx: 24, sz: 14, bulto: 0.04, lado: 0.01, arruga: 0.003, seed: sd }); // se nota la forma de las almohadas bajo el edredón
+    /* v0.5.4 (Andreu, lote 15): sin embozo blanco ni vuelta: la cama queda cerrada */
     // v0.4.6 (Andreu, lote 7): almohadas apoyadas en el colchón y contra la pared; cojines de colores delante, separados, sin atravesarse
-    for (const [x0, x1, sd] of [[3.0, 3.64, 2], [3.66, 4.3, 4]]) { const al = cb(x0, x1, 0.07, 0.43, hD + 0.505, hD + 0.65, 0.06, algodon, { bulto: 0.04, base: 0.01, lado: 0.012, arruga: 0.003, seed: sd }); al.rotation.x = 0.12; }
+    /* v0.5.4 (Andreu, lote 15): las almohadas quedan tapadas por el edredón */
     /* v0.4.9 (Andreu, lote 10): sin cojines gris y naranja; los dos amarillos van de pie sobre la repisa (ver abajo) */
     cb(2.88, 4.42, 1.62, 1.98, hD + 0.53, hD + 0.645, 0.035, new THREE.MeshPhysicalMaterial({ color: 0xc89a3c, roughness: 0.95, sheen: 0.7, sheenRoughness: 0.7, sheenColor: new THREE.Color(0xf6dfa0), bumpMap: bPunto, bumpScale: 1.2 }), { sx: 40, sz: 10, bulto: 0.006, lado: 0.01, arruga: 0.005, caida: 0.012, seed: 11 }); // manta de punto a los pies
     // v0.4.3: cuadro de estelas de estrellas más realista (dibujado; no se publica la foto original)
@@ -1589,7 +1601,7 @@ function iniciar3D(THREE, AD) {
     camObj.set(p.x - fx * dist * Math.cos(el) - DR.v.x * 0.04, p.y + dist * Math.sin(el) + 0.025, p.z - fz * dist * Math.cos(el) - DR.v.z * 0.04);
     if (p.z > Fz + 0.02) { camObj.x = THREE.MathUtils.clamp(camObj.x, -XO + 0.04, XO - 0.04); camObj.z = THREE.MathUtils.clamp(camObj.z, Fz + 0.01, ZO - 0.04); }
     else { camObj.x = THREE.MathUtils.clamp(camObj.x, -A / 2 + 0.03, A / 2 - 0.03); camObj.z = THREE.MathUtils.clamp(camObj.z, -F / 2 + 0.03, F / 2 - 0.03); }
-    camObj.y = Math.max(0.05, Math.min(camObj.y, techo(camObj.x, camObj.z, p.y) - 0.03));
+    { const ceil = techo(camObj.x, camObj.z, Math.min(p.y, H - 0.1)) - 0.03; if (camObj.y > ceil) camObj.y = ceil - Math.min(0.3, camObj.y - ceil); camObj.y = Math.max(0.05, camObj.y); } // v0.5.4 (lote 15): bajo el techo la cámara no entra en las vigas; cuanto más cerca del techo vuela el dron, más baja la cámara para verlo desde abajo
     tmp.set(p.x + fx * 0.9 + DR.v.x * 0.15, p.y - 0.05, p.z + fz * 0.9 + DR.v.z * 0.15);
     camera.position.lerp(camObj, k); camMira.lerp(tmp, k); camera.lookAt(camMira);
     const fov = 68 + 10 * DR.nitro; if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * k; camera.updateProjectionMatrix(); }
@@ -1812,8 +1824,8 @@ function iniciar3D(THREE, AD) {
   const RA = { esc: 1, t0: performance.now(), suma: 0, n: 0, ult: performance.now() };
   function resolucionAdaptativa() { const ahora = performance.now(), d = (ahora - RA.ult) / 1000; RA.ult = ahora; if (d > 1.0 || document.hidden) return; RA.suma += d; RA.n++;
     if (ahora - RA.t0 < 2000 || FV.on || FV.hd) return; const media = RA.suma / RA.n; RA.t0 = ahora; RA.suma = 0; RA.n = 0; let e = RA.esc;
-    if (media > 1 / 40 && e > 0.55) e = Math.max(0.55, e - 0.15); else if (media < 1 / 55 && e < 1) e = Math.min(1, e + 0.1);
-    if (e !== RA.esc) { RA.esc = e; renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * e); if (comp) { comp.setPixelRatio(renderer.getPixelRatio()); comp.setSize(innerWidth, innerHeight); } } }
+    if (media > 1 / 40 && e > 0.55) e = Math.max(0.55, e - 0.15); else if (media > 1 / 28 && e <= 0.55 && !LIGERO && !RA.sug && !JG.on) { RA.sug = true; aviso('Va lento: prueba el Modo ligero (Menú)', 5); } else if (media < 1 / 55 && e < 1) e = Math.min(1, e + 0.1);
+    if (e !== RA.esc) { RA.esc = e; renderer.setPixelRatio(dprBase() * e); if (comp) { comp.setPixelRatio(renderer.getPixelRatio()); comp.setSize(innerWidth, innerHeight); } } }
   // v0.2.15 (plan Q5, jugabilidad): guía discreta hacia el objetivo. Si el objetivo de la misión está fuera de la pantalla (o detrás),
   // aparece en el borde una flecha naranja pequeña que apunta hacia él, con la distancia. Se ve aunque los títulos estén ocultos.
   const guia = $('#guia'), guiaF = guia.querySelector('i'), guiaT = guia.querySelector('span'), gv = new THREE.Vector3();
@@ -2387,7 +2399,7 @@ function iniciar3D(THREE, AD) {
     prompt.style.display = cerca && !abierto && !pausado && tour < 0 && !DR.acoplado && !JG.on ? 'block' : 'none'; if (cerca) prompt.textContent = `Pulsa E o toca el punto: ${cerca.c.corto}`; { const ec = ESTA.cerca(); if (ec && !abierto && !pausado && !JG.on) { prompt.style.display = 'block'; prompt.textContent = `${ec.nombre}: pulsa E o quédate quieto para jugar`; } }
     if (!drag) cv.style.cursor = tocado() ? 'pointer' : 'grab';
     if (comp && !forzarAO) { perf.t += dt; perf.n++; if (perf.t > 5) { if (perf.t / perf.n > 1 / 26) { comp = null; console.info('Oclusión ambiental desactivada por rendimiento'); } perf.t = perf.n = 0; } }
-    if (JG.bloq) guia.style.display = 'none'; else pintaGuia(); if (comp && !TERM.on) comp.render(); else renderer.render(scene, camera);
+    if (JG.bloq) guia.style.display = 'none'; else pintaGuia(); if (comp && !TERM.on && !LIGERO) comp.render(); else renderer.render(scene, camera);
   }
   addEventListener('resize', () => { if (FV.on) { fotoAplicar(); return; } camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); if (comp) comp.setSize(innerWidth, innerHeight); });
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); modoLista(true, 'Se perdió el contexto 3D: seguimos en modo lista.'); });
@@ -2436,9 +2448,12 @@ function iniciar3D(THREE, AD) {
     bMenu.onclick = () => { bMenu.blur(); audio.iniciar(); if (JG.on) salirJuego(); if (abierto) cerrar(); pausado = true; const clic = q => () => { pausado = false; $(q).click(); };
       const mu = $('#musica'), B = [['🧭 Recorrido guiado', clic('#bTour')], ['🗺 Lista y plano', clic('#bLista')], [`🏚 Comparar con una casa convencional${TERM.conv ? ' · activo' : ''}`, clic('#bConv')], [`⏱ Reto: caza de fugas${RETO.on ? ' · activo' : ''}`, clic('#bReto')]];
       if (FOTOS.length) B.push(['📷 Fotos reales', clic('#bFotos')]);
+      B.push([`🪶 Modo ligero: ${LIGERO ? 'sí' : 'no'}`, () => { pausado = false; try { localStorage.setItem('ppx-ligero', LIGERO ? '0' : '1'); } catch (e) {} ponLigero(!LIGERO); }], [`🐢 Reducir movimiento: ${estado.calma ? 'sí' : 'no'}`, () => { pausado = false; const c = $('#chkCalma'); c.checked = !c.checked; c.onchange({ target: c }); aviso(c.checked ? 'Movimiento reducido' : 'Movimiento normal', 1.4); }]); // v0.5.4 (Andreu, lote 15)
       B.push(['▶ Ver intro', clic('#bInicio')], ['🔄 Reiniciar vuelo', clic('#bReset')], [`♪ Música y volumen${mu.style.display === 'none' ? '' : ' · visible'}`, () => { pausado = false; mu.style.display = mu.style.display === 'none' ? '' : 'none'; }], ['? Ayuda y controles', clic('#bAyuda')], ['Cerrar', () => { pausado = false; }, true]);
       const box = ventana('☰', 'Menú', '', B); box.querySelectorAll('button').forEach(b => { b.style.flex = '1 1 44%'; }); }; }
-  window.PP3D = { progMision: () => progMision(), estaciones: () => ESTA.lista.map(e => ({ id: e.id, x: +(e.p.x + A / 2).toFixed(2), y: +(F / 2 - e.p.z).toFixed(2), h: +e.p.y.toFixed(2) })), juego: id => JUEGOS[id].empezar(), juegoEstado: id => JUEGOS[id].estado(), salirJuego: () => salirJuego(), menuJuegos: () => menuJuegos(), _J: JUEGOS, introPrimera: () => { if (/[?&]intro=0/.test(location.search)) return false; try { if (localStorage.getItem('ppx-intro') === '1') return false; } catch (e) {} introEmpezar(); return true; } /* v0.5.3 (lote 14, A5): solo la primera vez; luego «Ver intro» en el menú */, llamada: () => llamada(), dondeEsta: () => dondeEsta(), intro: introEmpezar, termica: on => ponTerm(on), conv: on => ponConv(on), reto: () => retoEmpezar(), retoEstado: () => ({ on: RETO.on, t: RETO.t, hechas: RETO.hechas.size }), retoFin: s => resultado(s, true), misiles: () => ARM.mis.map(m => [...m.g.position.toArray().map(v => +v.toFixed(2)), m.rb || 0]), pilotos: () => ({ estado: MP.estado, conectado: MP.con, otros: MP.otros.size }), fotos: (on, i) => { if (i != null) FV.i = i; fotoModo(on); }, hd: calidad, objetivo: id => siguienteObjetivo(PT.findIndex(p => p.id === id)), ao: () => !!comp, pausa: on => { pausado = on || tour >= 0; }, marcar: () => {}, finTour, escala: () => RA.esc, pausado: () => pausado, guia: () => guia.style.display === 'block' ? { x: parseFloat(guia.style.left), y: parseFloat(guia.style.top), d: guiaT.textContent } : null, pos: () => ({ x: +(DR.p.x + A / 2).toFixed(2), y: +(F / 2 - DR.p.z).toFixed(2), h: +DR.p.y.toFixed(2) }), vista: (x, y, h, ya) => { const [a, b] = W(x, y); DR.p.set(a, h, b); DR.zt = h; DR.v.set(0, 0, 0); if (ya != null) camYaw = ya; colocarCamara(1); } };
+  function ponLigero(on) { LIGERO = on; renderer.shadowMap.enabled = !on; scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); });
+    RA.esc = 1; renderer.setPixelRatio(dprBase()); if (comp) { comp.setPixelRatio(renderer.getPixelRatio()); comp.setSize(innerWidth, innerHeight); } $('#chkLigero').checked = on; aviso(on ? 'Modo ligero activado' : 'Modo ligero desactivado', 1.6); }
+  window.PP3D = { ligero: on => ponLigero(on), ligeroOn: () => LIGERO, sombras: () => renderer.shadowMap.enabled, progMision: () => progMision(), estaciones: () => ESTA.lista.map(e => ({ id: e.id, x: +(e.p.x + A / 2).toFixed(2), y: +(F / 2 - e.p.z).toFixed(2), h: +e.p.y.toFixed(2) })), juego: id => JUEGOS[id].empezar(), juegoEstado: id => JUEGOS[id].estado(), salirJuego: () => salirJuego(), menuJuegos: () => menuJuegos(), _J: JUEGOS, introPrimera: () => { if (/[?&]intro=0/.test(location.search)) return false; try { if (localStorage.getItem('ppx-intro') === '1') return false; } catch (e) {} introEmpezar(); return true; } /* v0.5.3 (lote 14, A5): solo la primera vez; luego «Ver intro» en el menú */, llamada: () => llamada(), dondeEsta: () => dondeEsta(), intro: introEmpezar, termica: on => ponTerm(on), conv: on => ponConv(on), reto: () => retoEmpezar(), retoEstado: () => ({ on: RETO.on, t: RETO.t, hechas: RETO.hechas.size }), retoFin: s => resultado(s, true), misiles: () => ARM.mis.map(m => [...m.g.position.toArray().map(v => +v.toFixed(2)), m.rb || 0]), pilotos: () => ({ estado: MP.estado, conectado: MP.con, otros: MP.otros.size }), fotos: (on, i) => { if (i != null) FV.i = i; fotoModo(on); }, hd: calidad, objetivo: id => siguienteObjetivo(PT.findIndex(p => p.id === id)), ao: () => !!comp, pausa: on => { pausado = on || tour >= 0; }, marcar: () => {}, finTour, escala: () => RA.esc, pausado: () => pausado, guia: () => guia.style.display === 'block' ? { x: parseFloat(guia.style.left), y: parseFloat(guia.style.top), d: guiaT.textContent } : null, pos: () => ({ x: +(DR.p.x + A / 2).toFixed(2), y: +(F / 2 - DR.p.z).toFixed(2), h: +DR.p.y.toFixed(2) }), _dr: () => DR, _vert: v => { vert.v = v; }, _paso: (n, dt = 1 / 60) => { for (let i = 0; i < n; i++) paso(dt); colocarCamara(1); }, _obst: () => OBST, vista: (x, y, h, ya) => { const [a, b] = W(x, y); DR.p.set(a, h, b); DR.zt = h; DR.v.set(0, 0, 0); if (ya != null) camYaw = ya; colocarCamara(1); } };
   siguienteObjetivo(Math.max(0, PT.findIndex(p => !estado.puntos[p.id]))); reset();
   frame();
 }
