@@ -150,7 +150,7 @@ button,#bar,#bar *{-webkit-user-select:none;user-select:none;-webkit-touch-callo
 <body>
 <div id="app" aria-hidden="true"></div>
 <div id="bar">
- <div id="brand" title="Petit-Passiv Experience">Petit-Passiv<small>v0.5.7 · misión: la lista de pruebas de Petit-Passiv</small></div>
+ <div id="brand" title="Petit-Passiv Experience">Petit-Passiv<small>v0.5.8 · misión: la lista de pruebas de Petit-Passiv</small></div>
  <div id="prog" aria-live="polite"><span id="progt">🎯 0/34</span><i><b id="progb"></b></i></div>
  <button class="tb" id="bTour" title="Recorrido guiado">Recorrido</button>
  <button class="tb" id="bLista" title="Lista y plano">Lista</button>
@@ -1048,7 +1048,7 @@ function iniciar3D(THREE, AD) {
     // v0.5.4 (Andreu, lote 15): quitada la boca redonda del techo del baño (sobre la Aquarea); ahora es la rejilla de lamas al final del conducto
     
     { // v0.4.8 (Andreu, lote 9): en el altillo solo se ve el tramo que sale por encima del armario hasta el techo y la toma de extracción redonda en su lateral (lado del lavamanos)
-      tramo([[4.12, 4.66, H - 0.2], [4.12, 4.66, H - 0.14], [4.12, 4.5, H - 0.14], [4.12, 4.31, H - 0.14], [4.12, 4.31, H + 0.02]]); obst(4.06, 4.18, 4.25, 4.72, H - 0.2, H + 0.02); // v0.5.7 (Andreu, lote 18): el conducto sube al techo entre dos vigas, más hacia delante // v0.4.9 (Andreu, lote 10): la toma está en la pared del lavamanos; un tramo corto horizontal visible sale del lateral del armario
+      tramo([[4.4, 4.85, H - 0.2], [4.4, 4.85, H + 0.02]]); obst(4.33, 4.47, 4.78, 4.92, H - 0.2, H + 0.02); // v0.5.8 (Andreu, lote 19): tramo recto y vertical desde lo alto del armario hasta el techo, sin codos // v0.5.7 (Andreu, lote 18): el conducto sube al techo entre dos vigas, más hacia delante // v0.4.9 (Andreu, lote 10): la toma está en la pared del lavamanos; un tramo corto horizontal visible sale del lateral del armario
       const ht = HA + 1.15; tramo([[4.52, 4.62, ht], [4.52, 4.3, ht]]); const [a, z] = W(4.52, 4.27); const bo = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.17, 0.17), mat.blanco); bo.position.set(a + 0.005, ht, z); /* v0.5.1: girada 90°, las lamas miran al dormitorio; v0.5.2 (lote 13): caja de 15 cm de fondo que recibe el conducto por detrás, con collarín */ { const co = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.008, R + 0.008, 0.025, 20), mat.blanco); co.rotation.x = Math.PI / 2; const [, zc] = W(4.52, 4.367); co.position.set(a, ht, zc); scene.add(co); } bo.castShadow = true; scene.add(bo);
       const ra = M(0x6a6d71, { roughness: 0.6 }); for (let k = 0; k < 6; k++) caja(0.006, 0.008, 0.13, ra, a - 0.072, ht - 0.06 + k * 0.024, z, false); obst(4.42, A, 4.2, 4.6, ht - 0.09, ht + 0.09); } }
   // v0.2.7 (vídeo de Andreu, 16-dic): en el lado derecho bajo el altillo no hay armarios altos sino la zona de la tele:
@@ -1861,7 +1861,8 @@ function iniciar3D(THREE, AD) {
   function choca(p) { const fuera = p.z > F / 2; if (p.y < 0.01) return true; if (!fuera && (Math.abs(p.x) > A / 2 || p.z < -F / 2 || p.y > H)) return true; if (fuera && (Math.abs(p.x) > XO + 1 || p.z > ZO + 1 || p.y > 9.5)) return true;
     for (const o of OBST) if (p.x > o.x0 && p.x < o.x1 && p.y > o.y0 && p.y < o.y1 && p.z > o.z0 && p.z < o.z1) return true; return false; }
   const tmpG1 = new V3(), tmpG2 = new V3();
-  function guiar(m, dt) { // v0.5.3 (Andreu, lote 14): en Oleadas el misil gira poco a poco hacia la corriente más cercana que tiene delante (giro total limitado a ~63°)
+  function guiar(m, dt) { if (JG.on === 'superviv' && m.blanco) { if (!SUPERV.vivo(m.blanco)) m.blanco = null; else { const p = m.g.position, s = m.v.length(), dir = tmpG1.copy(m.v).normalize(), want = tmpG2.copy(m.blanco.position).sub(p).normalize(), ang = dir.angleTo(want); if (ang > 1e-4) { dir.lerp(want, Math.min(1, 5 * dt / ang)).normalize(); m.v.copy(dir).multiplyScalar(s); m.g.lookAt(tmpA.copy(p).add(m.v)); } return; } } // v0.5.8 (lote 19): misil con nave asignada
+    // v0.5.3 (Andreu, lote 14): en Oleadas el misil gira poco a poco hacia la corriente más cercana que tiene delante (giro total limitado a ~63°)
     const obj = JG.on === 'superviv' ? SUPERV.blancos() : oleadas.blancos(); if (!obj.length || (m.giro || 0) >= 1.1) return; const p = m.g.position, s = m.v.length(), dir = tmpG1.copy(m.v).normalize(); let mejor = null, dm = 3.5;
     for (const e of obj) { const d = tmpG2.copy(e).sub(p), l = d.length(); if (l < 0.01 || l > dm || d.dot(dir) / l < 0.35) continue; dm = l; mejor = e; }
     if (!mejor) return; const want = tmpG2.copy(mejor).sub(p).normalize(), ang = dir.angleTo(want); if (ang < 1e-4) return; const paso = Math.min(ang, 2.4 * dt, 1.1 - (m.giro || 0));
@@ -2364,7 +2365,7 @@ function iniciar3D(THREE, AD) {
     // tabla de rondas (Andreu): [naves, misiles por disparo]; tras la última, +50 % de naves por ronda y disparo de 8
     const RONDAS = [[3, 1], [5, 1], [10, 2], [15, 2], [25, 4], [40, 4], [70, 8]];
     const ronda = n => { if (n <= RONDAS.length) return RONDAS[n - 1]; let v = RONDAS[RONDAS.length - 1][0]; for (let k = RONDAS.length; k < n; k++) v = Math.round(v * 1.5); return [v, 8]; };
-    const MAXV = 12, CARG = 4;
+    const CARG = 4;
     const mCasco = new THREE.MeshStandardMaterial({ color: 0x2a2d33, metalness: 0.85, roughness: 0.3 }), mAro = new THREE.MeshStandardMaterial({ color: 0xff3a1a, emissive: 0xff3a1a, emissiveIntensity: 1.2 }), mCup = new THREE.MeshStandardMaterial({ color: 0x9dffb0, emissive: 0x3cff7a, emissiveIntensity: 0.8, roughness: 0.1 });
     const mRayo = new THREE.MeshBasicMaterial({ color: 0xff4020, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }), mEsc = new THREE.MeshBasicMaterial({ color: 0xff5030, transparent: true, opacity: 0.0, depthWrite: false });
     const gCasco = new THREE.SphereGeometry(0.09, 20, 10), gAro = new THREE.TorusGeometry(0.1, 0.011, 8, 32), gCup = new THREE.SphereGeometry(0.035, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), gAleta = new THREE.BoxGeometry(0.05, 0.008, 0.02), gRayo = new THREE.BoxGeometry(0.008, 0.008, 0.11); gRayo.rotateX(0);
@@ -2372,24 +2373,40 @@ function iniciar3D(THREE, AD) {
     { const pre = nave(); pre.position.set(0, -30, 0); pre.scale.setScalar(0.001); pre.traverse(o => { o.frustumCulled = false; }); const r = new THREE.Mesh(gRayo, mRayo); r.frustumCulled = false; pre.add(r); scene.add(pre); } // materiales compilados de antemano (sin tirones)
     const escudo = new THREE.Mesh(new THREE.SphereGeometry(0.07, 18, 12), mEsc); escudo.visible = false; escudo.userData.sinTermica = true; scene.add(escudo);
     const capa = document.createElement('div'); capa.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:6;background:radial-gradient(ellipse at center,rgba(255,40,10,0) 45%,rgba(255,30,0,.55));opacity:0;transition:opacity .25s'; document.body.appendChild(capa);
-    const capaF = document.createElement('div'); capaF.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:7;overflow:hidden'; document.body.appendChild(capaF); const FL = [], tmpF = new V3(), tmp = new V3(), tmp2 = new V3();
+    const capaF = document.createElement('div'); capaF.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:7;overflow:hidden'; document.body.appendChild(capaF);
+    // v0.5.8 (Andreu, lote 19): letrero grande «RONDA N» en el centro unos segundos antes de cada ronda
+    const cartelR = document.createElement('div'); cartelR.style.cssText = 'position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.9);z-index:8;pointer-events:none;text-align:center;color:#fff;font:900 clamp(44px,11vw,120px)/1 system-ui,sans-serif;letter-spacing:.04em;text-shadow:0 0 24px rgba(255,60,10,.9),0 4px 10px #000;opacity:0;transition:opacity .35s,transform .35s'; document.body.appendChild(cartelR);
+    const cartel = (r, ms) => { const [nv, sv] = ronda(r); cartelR.innerHTML = `RONDA ${r}<div style="font:800 clamp(16px,3.4vw,30px)/1.3 system-ui,sans-serif;letter-spacing:0;margin-top:10px">${nv} naves${sv > 1 ? ` · disparo de ${sv} misiles` : ''}</div>`; cartelR.style.opacity = 1; cartelR.style.transform = 'translate(-50%,-50%) scale(1)'; clearTimeout(cartel.t); cartel.t = setTimeout(() => { cartelR.style.opacity = 0; cartelR.style.transform = 'translate(-50%,-50%) scale(.9)'; }, ms); };
+    // v0.5.8 (Andreu, lote 19): plano esquemático en planta (dibujado por el juego, no es el plano real) con las naves como puntos negros; solo en este juego
+    const plano = document.createElement('canvas'); plano.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:7;pointer-events:none;border-radius:10px;background:rgba(245,238,228,.88);box-shadow:0 2px 10px rgba(0,0,0,.5);display:none'; document.body.appendChild(plano);
+    function pintaPlano() { const mov = innerWidth < 700, ph = mov ? 150 : 210, m = 12, pw = Math.round((ph - 2 * m) * A / F) + 2 * m, dpr = Math.min(2, devicePixelRatio || 1); if (plano.width !== pw * dpr) { plano.width = pw * dpr; plano.height = ph * dpr; plano.style.width = pw + 'px'; plano.style.height = ph + 'px'; }
+      const g = plano.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, pw, ph); const k = (ph - 2 * m) / F, X = x => m + x * k, Y = y => ph - m - y * k;
+      g.strokeStyle = '#2a2420'; g.lineWidth = 1.6; g.strokeRect(X(0), Y(F), A * k, F * k); g.lineWidth = 0.8; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(X(2.62), Y(4.37)); g.lineTo(X(A), Y(4.37)); g.moveTo(X(2.62), Y(0)); g.lineTo(X(2.62), Y(F)); g.stroke(); g.setLineDash([]);
+      g.strokeStyle = '#ff5a20'; g.lineWidth = 3; for (const [x, , w] of ENTR) { g.beginPath(); g.moveTo(X(x - w / 2), Y(0)); g.lineTo(X(x + w / 2), Y(0)); g.stroke(); }
+      g.fillStyle = '#5a4a40'; g.font = '600 9px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('patio', X(A / 2), ph - 2); g.fillText('altillo', X(3.6), Y(5.7));
+      g.fillStyle = '#000'; for (const e of E) { const q = e.g.position, x = q.x + A / 2, y = F / 2 - q.z; g.beginPath(); g.arc(X(Math.max(-0.2, Math.min(A + 0.2, x))), Y(Math.max(-0.6, y)), 2.6, 0, 7); g.fill(); }
+      const x = DR.p.x + A / 2, y = F / 2 - DR.p.z; g.save(); g.translate(X(x), Y(y)); g.rotate(-camYaw); g.fillStyle = '#f08a2c'; g.strokeStyle = '#1a120b'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, -7); g.lineTo(5, 5); g.lineTo(-5, 5); g.closePath(); g.fill(); g.stroke(); g.restore(); }
+    const FL = [], tmpF = new V3(), tmp = new V3(), tmp2 = new V3();
     let E = [], B = [], n = 0, porSalir = 0, tSig = 0, pausa = 0, cor = 100, bajas = 0, tJ = 0, est = 'off', carg = CARG, tRec = 0, guard = null;
-    // entradas: por la balconera, la ventana de la cocina y la puerta (desde el patio)
-    const ENTR = [[1.36, 3.0], [1.92, 1.5], [0.85, 1.1]];
+    // v0.5.8 (Andreu, lote 19): entran solo por dos sitios, la ventana grande (balconera, x 0,34-2,39, h 2,4-3,6) y la ventana del dormitorio (pavés, x 3,97-4,44, h 2,45-3,10): [x, h, ancho, alto]
+    const ENTR = [[1.36, 3.0, 1.6, 0.8], [4.2, 2.78, 0.3, 0.4]];
+    const MAXV = 90; // tope de naves a la vez (rendimiento); hasta 90 entran todas juntas
+    const PAL = [[0xff3a12, 0x5a0c04, 0x1c0402], [0xff7a10, 0x5a2604, 0x1c0c02], [0x9dff3a, 0x1e4a06, 0x061402], [0xb04aff, 0x30105a, 0x0c041c], [0xffc020, 0x5a4004, 0x1c1402], [0x3ac8ff, 0x0a3a5a, 0x020c1c], [0xff1a5a, 0x5a0420, 0x1c0208]]; // luz, ambiente, fondo: cambia en cada ronda
     function ambiente(on) { // luces del infierno: solo cambia color e intensidad de las luces que ya existen (y el fondo); al salir se restaura todo
       if (on) { guard = { luces: [], bg: scene.background ? scene.background.getHex() : null, exp: renderer.toneMappingExposure };
         scene.traverse(o => { if (o.isLight) { guard.luces.push({ o, c: o.color.getHex(), i: o.intensity, g: o.groundColor ? o.groundColor.getHex() : null }); } });
-        const rojo = new THREE.Color(0xff3a12), osc = new THREE.Color(0x5a0c04);
-        for (const L of guard.luces) { const o = L.o; if (o.isHemisphereLight || o.isAmbientLight) { o.color.copy(osc); if (o.groundColor) o.groundColor.set(0x1a0200); o.intensity = L.i * 0.9; } else { o.color.copy(rojo).lerp(new THREE.Color(0xff8a20), o.isDirectionalLight ? 0.25 : 0.1); o.intensity = L.i * (o.isDirectionalLight ? 0.7 : 1.1); } L.base = o.intensity; }
-        if (scene.background) scene.background.set(0x1c0402); renderer.toneMappingExposure = guard.exp * 0.95; }
+        tinte(1); }
       else if (guard) { for (const L of guard.luces) { L.o.color.setHex(L.c); L.o.intensity = L.i; if (L.g != null && L.o.groundColor) L.o.groundColor.setHex(L.g); } if (guard.bg != null) scene.background.setHex(guard.bg); renderer.toneMappingExposure = guard.exp; guard = null; } }
+    function tinte(r) { if (!guard) return; const [cl, ca, cf] = PAL[(r - 1) % PAL.length]; const rojo = new THREE.Color(cl), osc = new THREE.Color(ca);
+        for (const L of guard.luces) { const o = L.o; if (o.isHemisphereLight || o.isAmbientLight) { o.color.copy(osc); if (o.groundColor) o.groundColor.set(cf); o.intensity = L.i * 0.9; } else { o.color.copy(rojo).lerp(new THREE.Color(0xffffff), o.isDirectionalLight ? 0.2 : 0.08); o.intensity = L.i * (o.isDirectionalLight ? 0.7 : 1.1); } L.base = o.intensity; }
+        if (scene.background) scene.background.set(cf); renderer.toneMappingExposure = guard.exp * 0.95; }
     function icono() { const o = nave(); o.scale.setScalar(1.6); return o; }
     function empezar() { limpiar(); if (RETO.on) retoParar(); if (abierto) cerrar(); if (TERM.on) ponTerm(false); if (TERM.conv) ponConv(false); JG.on = 'superviv'; JG.bloq = false; modal.hidden = true; JG.cam = null; pausado = false; reset();
-      n = 1; [porSalir] = ronda(1); tSig = 1.5; pausa = 0; cor = 100; bajas = 0; tJ = 0; carg = CARG; tRec = 0; est = 'juego'; jHud.hidden = false; JG.tic = tic; ambiente(true); escudo.visible = true;
-      aviso('☠ Supervivencia · Ronda 1: 3 naves. Espacio dispara (los misiles se guían un poco solos)', 3.2); audio.acople(); }
-    function limpiar() { for (const e of E) scene.remove(e.g); for (const b of B) scene.remove(b.m); E = []; B = []; est = 'off'; for (const a of FL) a.style.display = 'none'; capa.style.opacity = 0; escudo.visible = false; ambiente(false); }
-    function nueva() { const [x, h] = ENTR[Math.floor(rnd() * ENTR.length)]; const [X, Z] = W(x + (rnd() - 0.5) * 0.3, -0.7); const g = nave(); g.position.set(X, h, Z); scene.add(g); const [, Zi] = W(x, 0.5);
-      E.push({ g, v: 0.42 + 0.035 * n + rnd() * 0.1, fase: rnd() * 6, ent: new V3(X, h, Zi), entra: true, cd: 1.5 + rnd() * 1.5, r: 0.7 + rnd() * 0.5 }); audio.bip(190, 0.5, 0.03, 'sawtooth', 380); }
+      n = 1; [porSalir] = ronda(1); tSig = 0; pausa = 2.6; cartel(1, 2400); plano.style.display = ''; cor = 100; bajas = 0; tJ = 0; carg = CARG; tRec = 0; est = 'juego'; jHud.hidden = false; JG.tic = tic; ambiente(true); escudo.visible = true;
+      aviso('☠ Supervivencia · Espacio dispara: cada misil busca una nave distinta', 3.2); audio.acople(); }
+    function limpiar() { for (const e of E) scene.remove(e.g); for (const b of B) scene.remove(b.m); E = []; B = []; est = 'off'; for (const a of FL) a.style.display = 'none'; capa.style.opacity = 0; escudo.visible = false; ambiente(false); plano.style.display = 'none'; cartelR.style.opacity = 0; }
+    function nueva() { const [x0, h0, wv, hv] = ENTR[rnd() < 0.62 ? 0 : 1]; const x = x0 + (rnd() - 0.5) * wv * 0.8, h = h0 + (rnd() - 0.5) * hv * 0.7; const [X, Z] = W(x + (rnd() - 0.5) * 0.6, -0.6 - rnd() * 1.6); const g = nave(); g.position.set(X, h + (rnd() - 0.5) * 0.6, Z); scene.add(g); const [, Zi] = W(x, 0.45 + rnd() * 0.5);
+      E.push({ g, v: 0.85 + 0.05 * n + rnd() * 0.25, fase: rnd() * 6, ent: new V3(X, h, Zi), entra: true, ve: 1.9 + rnd() * 0.8, cd: 1.5 + rnd() * 1.5, r: 0.7 + rnd() * 0.5 }); }
     function quitar(e, buena) { scene.remove(e.g); E.splice(E.indexOf(e), 1); if (buena) { bajas++; chispa(e.g.position, 0xff6a20, 0.3); audio.bip(1200, 0.08, 0.04, 'triangle', 300); } }
     function daño(d) { cor = Math.max(0, cor - d); vibra([40, 30, 40]); capa.style.opacity = 1; setTimeout(() => { capa.style.opacity = 0; }, 180); mEsc.opacity = 0.45; audio.bip(140, 0.3, 0.06, 'square', 60); }
     const LIM = { x: A / 2 - 0.15, z0: -F / 2 + 0.15, z1: F / 2 - 0.15, y0: 0.3, y1: H - 0.25 };
@@ -2398,20 +2415,20 @@ function iniciar3D(THREE, AD) {
       if (guard && !estado.calma) { const k = 0.86 + 0.14 * Math.sin(t * 1.4); for (const L of guard.luces) if (!(L.o.isHemisphereLight || L.o.isAmbientLight)) L.o.intensity = L.base * k; } // alarma lenta (no con «Reducir movimiento»)
       if (tRec > 0) { tRec -= dt; if (tRec <= 0) carg = CARG; }
       const [, salva] = ronda(n);
-      if (pausa > 0) { pausa -= dt; if (pausa <= 0) aviso(`Ronda ${n}: ${ronda(n)[0]} naves${salva > 1 ? ` · disparo de ${salva} misiles` : ''}`, 2); }
-      else if (porSalir > 0 && E.length < MAXV) { tSig -= dt; if (tSig <= 0) { nueva(); porSalir--; tSig = Math.max(0.3, 1.1 - 0.09 * n) + rnd() * 0.4; } }
+      if (pausa > 0) { pausa -= dt; if (pausa <= 0) { tinte(n); audio.bip(190, 0.6, 0.05, 'sawtooth', 380); } }
+      else if (porSalir > 0 && E.length < MAXV) { while (porSalir > 0 && E.length < MAXV) { nueva(); porSalir--; } } // v0.5.8 (Andreu, lote 19): todas las naves de la ronda entran a la vez
       for (const e of E.slice()) { e.fase += dt; const p = e.g.position;
-        if (e.entra) { tmp.copy(e.ent).sub(p); const d = tmp.length(); if (d < 0.08) e.entra = false; else p.addScaledVector(tmp.normalize(), Math.min(d, 1.2 * dt)); }
+        if (e.entra) { tmp.copy(e.ent).sub(p); const d = tmp.length(); if (d < 0.08) e.entra = false; else p.addScaledVector(tmp.normalize(), Math.min(d, e.ve * dt)); }
         else { const an = e.fase * 0.6 + e.r * 5; tmp.set(DR.p.x + Math.cos(an) * e.r, DR.p.y + 0.12 + Math.sin(e.fase * 1.3) * 0.15, DR.p.z + Math.sin(an) * e.r);
           tmp.x = THREE.MathUtils.clamp(tmp.x, -LIM.x, LIM.x); tmp.z = THREE.MathUtils.clamp(tmp.z, LIM.z0, LIM.z1); tmp.y = THREE.MathUtils.clamp(tmp.y, LIM.y0, LIM.y1); tmp.sub(p); const d = tmp.length(); if (d > 0.01) p.addScaledVector(tmp.normalize(), Math.min(d, e.v * dt));
-          e.cd -= dt; if (e.cd <= 0 && p.distanceTo(DR.p) < 2.6) { e.cd = Math.max(0.9, 2.6 - 0.12 * n) + rnd() * 1.4; const m = new THREE.Mesh(gRayo, mRayo); m.position.copy(p); tmp2.copy(DR.p).add(tmp.set((rnd() - 0.5) * 0.12, (rnd() - 0.5) * 0.08, (rnd() - 0.5) * 0.12)).sub(p).normalize(); m.lookAt(tmp.copy(p).add(tmp2)); scene.add(m); B.push({ m, v: tmp2.clone().multiplyScalar(2.2), t: 0 }); audio.bip(900, 0.12, 0.025, 'square', 300); } }
+          e.cd -= dt; if (e.cd <= 0 && B.length < 10 && p.distanceTo(DR.p) < 2.6) { e.cd = Math.max(0.9, 2.6 - 0.12 * n) + rnd() * 1.4; const m = new THREE.Mesh(gRayo, mRayo); m.position.copy(p); tmp2.copy(DR.p).add(tmp.set((rnd() - 0.5) * 0.12, (rnd() - 0.5) * 0.08, (rnd() - 0.5) * 0.12)).sub(p).normalize(); m.lookAt(tmp.copy(p).add(tmp2)); scene.add(m); B.push({ m, v: tmp2.clone().multiplyScalar(2.2), t: 0 }); audio.bip(900, 0.12, 0.025, 'square', 300); } }
         e.g.rotation.y += dt * 2.5; e.g.position.y += Math.sin(e.fase * 4) * 0.0015;
         for (const m of ARM.mis.slice()) if (m.g.position.distanceTo(p) < 0.14) { quitarMis(m, true); quitar(e, true); break; }
         if (!E.includes(e)) continue; if (DR.p.distanceTo(p) < 0.12) { quitar(e, true); daño(15); } }
       for (const b of B.slice()) { b.t += dt; b.m.position.addScaledVector(b.v, dt); if (b.m.position.distanceTo(DR.p) < 0.075) { scene.remove(b.m); B.splice(B.indexOf(b), 1); daño(7); continue; } if (b.t > 3 || choca(b.m.position)) { scene.remove(b.m); B.splice(B.indexOf(b), 1); } }
       if (cor <= 0) { est = 'fin'; return final(); }
-      if (porSalir === 0 && !E.length && pausa <= 0) { n++; [porSalir] = ronda(n); cor = Math.min(100, cor + 25); pausa = 2.5; tSig = 0.6; aviso(`¡Ronda ${n - 1} superada! +25 de coraza`, 1.8); audio.acople(); }
-      flechas(); const quedan = porSalir + E.length; jHud.textContent = `☠ Ronda ${n} · 🛡 ${Math.ceil(cor)} % · 🚀 ${tRec > 0 ? 'recargando…' : carg + '/' + CARG} · disparo x${salva} · quedan ${quedan}`; }
+      if (porSalir === 0 && !E.length && pausa <= 0) { n++; [porSalir] = ronda(n); cor = Math.min(100, cor + 25); pausa = 3; tSig = 0; aviso(`¡Ronda ${n - 1} superada! +25 de coraza`, 1.8); audio.acople(); setTimeout(() => { if (est === 'juego') cartel(n, 2000); }, 700); }
+      flechas(); pintaPlano(); const quedan = porSalir + E.length; jHud.textContent = `☠ Ronda ${n} · 🛡 ${Math.ceil(cor)} % · 🚀 ${tRec > 0 ? 'recargando…' : carg + '/' + CARG} · disparo x${salva} · quedan ${quedan}`; }
     function flechas() { const w = innerWidth, h = innerHeight, mg = 26; let k = 0;
       for (const e of E) { if (e.entra) continue; const v = tmpF.copy(e.g.position).project(camera); let x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h; const detras = v.z > 1, dentro = !detras && x > mg && x < w - mg && y > mg + 40 && y < h - mg; let a = FL[k];
         if (!a) { a = document.createElement('div'); a.style.cssText = 'position:absolute;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;color:#ff7050;font:900 20px/22px system-ui,sans-serif;text-align:center;text-shadow:0 0 6px #a01000,0 1px 2px #000'; a.textContent = '➤'; capaF.appendChild(a); FL.push(a); }
@@ -2422,9 +2439,11 @@ function iniciar3D(THREE, AD) {
       ventana('☠', `Has sobrevivido ${sup} ${sup === 1 ? 'ronda' : 'rondas'}`, tx, [['Repetir', () => empezar(), true], ['Otro juego', () => menuJuegos()], ['↩ Volver a Petit-Passiv', () => salirJuego('De vuelta en Petit-Passiv')]]); }
     // disparo: cargador de 4 disparos (luego recarga), cada disparo lanza 1, 2, 4 u 8 misiles en abanico según la ronda
     function disparo() { if (est !== 'juego' || tRec > 0 || pausa > 0 && false) return false; const [, salva] = ronda(n); const base = camYaw;
-      for (let i = 0; i < salva; i++) { const col = salva > 4 ? i % 4 : i, fila = salva > 4 ? Math.floor(i / 4) : 0, nn = Math.min(salva, 4); const yw = base + (col - (nn - 1) / 2) * 0.14; const dir = new V3(-Math.sin(yw), salva > 4 ? (fila ? 0.06 : -0.06) : 0, -Math.cos(yw)).normalize(); const p0 = DR.p.clone().addScaledVector(dir, 0.06); p0.y -= 0.01; disparar(p0, dir, 's' + (++ARM.nId)); }
+      // v0.5.8 (Andreu, lote 19): cada misil de la salva va a por una nave distinta (las más cercanas a la dirección de tiro); si hay menos naves que misiles, se repiten
+      const fx = -Math.sin(base), fz = -Math.cos(base); const cand = E.filter(e => e.g.position.distanceTo(DR.p) < 7).map(e => { const q = e.g.position, dx = q.x - DR.p.x, dz = q.z - DR.p.z, l = Math.hypot(dx, dz) || 1; return { e, s: (1 - (dx * fx + dz * fz) / l) * 2 + l * 0.15 }; }).sort((a, b) => a.s - b.s).map(c => c.e);
+      for (let i = 0; i < salva; i++) { const col = salva > 4 ? i % 4 : i, fila = salva > 4 ? Math.floor(i / 4) : 0, nn = Math.min(salva, 4); const yw = base + (col - (nn - 1) / 2) * 0.14; const dir = new V3(-Math.sin(yw), salva > 4 ? (fila ? 0.06 : -0.06) : 0, -Math.cos(yw)).normalize(); const p0 = DR.p.clone().addScaledVector(dir, 0.06); p0.y -= 0.01; disparar(p0, dir, 's' + (++ARM.nId)); if (cand.length) ARM.mis[ARM.mis.length - 1].blanco = cand[i % cand.length].g; }
       carg--; if (carg <= 0) { tRec = 1.6; aviso('Recargando misiles…', 1); } return true; }
-    return { RONDAS, ronda, icono, empezar, limpiar, disparo, blancos: () => E.filter(e => !e.entra).map(e => e.g.position), estado: () => ({ est, ronda: n, coraza: cor, naves: E.length, porSalir, bajas, carg, balas: B.length }), _matar: () => { for (const e of E.slice()) quitar(e, true); porSalir = 0; }, _cor: v => { cor = v; } };
+    return { RONDAS, ronda, icono, empezar, limpiar, disparo, blancos: () => E.filter(e => !e.entra).map(e => e.g.position), estado: () => ({ est, ronda: n, coraza: cor, naves: E.length, porSalir, bajas, carg, balas: B.length }), vivo: g => E.some(e => e.g === g), _bl: () => ARM.mis.filter(m => m.blanco).map(m => E.findIndex(e => e.g === m.blanco)), _matar: () => { for (const e of E.slice()) quitar(e, true); porSalir = 0; }, _cor: v => { cor = v; } };
   })();
   const JUEGOS = { carrera, oleadas, viaje, portal, superviv: SUPERV }; window.__estaCerca = () => ESTA.cerca();
   window.__entrar = () => { if (abierto || pausado || JG.on) return false; const ec = ESTA.cerca(); if (ec) { JUEGOS[ec.id].empezar(); return true; } if (cerca) { abrir(cerca.c); return true; } return false; }; // v0.4.3: botón de disparo del móvil = entrar cuando hay algo cerca
