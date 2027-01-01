@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Petit-Passiv Experience v0.2.0</title>
-<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.min.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/examples/jsm/"}}</script>
 <meta name="claude:search" content="Experiencia educativa 3D de una pequeña vivienda pasiva con altillo. Se vuela como un dron, se descubren cinco puntos luminosos (ventilación con recuperación de calor, aislamiento, ventanas, hermeticidad y confort) y cada uno tiene minijuego, explicación sencilla y nivel técnico con preguntas. Incluye recorrido guiado, progreso, diploma lúdico y un modo plano 2D accesible si el 3D no funciona.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
@@ -89,6 +89,10 @@ body.sinTit #tele{display:none!important} #tele{display:none!important} /* v0.5.
 .cad-c{margin-top:8px;padding:9px 11px;border-radius:12px;background:rgba(111,207,143,.1);border-left:3px solid var(--ok);font:500 13.5px/1.5 system-ui,sans-serif}.cad-c b{color:var(--ok)}
 .cad-a{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}.cad-a button{border-radius:999px;padding:8px 16px;font:800 13.5px system-ui;cursor:pointer;border:1px solid #f08a2c;background:transparent;color:#fff}.cad-a button.pri{background:#f08a2c;color:#1a120b}
 .cad-fin{text-align:center}.cad-fin .big{font-size:40px}.cad-fin ul{text-align:left;margin:8px 0 0;padding-left:18px;font:500 13.5px/1.55 system-ui}
+/* v0.5.15: escena 3D de la pregunta */
+.cad-3dh{height:150px;margin:-4px -14px 10px;border-radius:12px;overflow:hidden;background:radial-gradient(120% 90% at 50% 40%,#0f2b3d 0%,#071019 70%);box-shadow:inset 0 0 0 1px rgba(111,208,255,.18)}
+.cad-3d{display:block;width:100%;height:100%}
+@media(max-width:600px){.cad-3dh{height:120px}}
 @keyframes ppxW{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 input[type=range]{width:100%;accent-color:var(--warm);height:32px}
 .seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1}.seg button[aria-pressed=true]{background:var(--cold);color:#06222e;font-weight:800}
@@ -162,7 +166,7 @@ button,#bar,#bar *{-webkit-user-select:none;user-select:none;-webkit-touch-callo
 <body>
 <div id="app" aria-hidden="true"></div>
 <div id="bar">
- <div id="brand" title="Petit-Passiv Experience">Petit-Passiv<small>v0.5.14 · misión: la lista de pruebas de Petit-Passiv</small></div>
+ <div id="brand" title="Petit-Passiv Experience">Petit-Passiv<small>v0.5.15 · misión: la lista de pruebas de Petit-Passiv</small></div>
  <div id="prog" aria-live="polite"><span id="progt">🎯 0/34</span><i><b id="progb"></b></i></div>
  <button class="tb" id="bTour" title="Recorrido guiado">Recorrido</button>
  <button class="tb" id="bLista" title="Lista y plano">Lista</button>
@@ -300,24 +304,6 @@ const CONCEPTOS = [
       g.querySelector('#o2').textContent = fmt(v.p, 0) + ' W'; g.querySelector('#o4').textContent = fmt(v.pv, 0) + ' W'; barra(g.querySelector('#m2'), v.p / 300, v.p < 30 ? 'var(--ok)' : 'var(--warm)'); g.querySelector('#o3').textContent = st.modo ? '0 W (no hay)' : fmt(st.q * 0.24) + ' W';
       g.querySelectorAll('#modo button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === st.modo)); };
     g.querySelector('#q').oninput = e => { st.q = +e.target.value; up(); }; g.querySelector('#modo').onclick = e => { const b = e.target.closest('button'); if (b) { st.modo = +b.dataset.v; up(); } }; up(); return calc; }),
-  // v0.5.14 (Andreu, lote 24): PRUEBA de preguntas cortas encadenadas por nivel. «obvia»: la buena se reconoce fácil y pasa sola a la siguiente. En técnico, cada respuesta añade un consejo (recomendación general)
-  cadena: {
-    juego: [
-      { p: '¿Qué necesita una casa para que su aire esté siempre limpio?', o: ['Renovarlo de forma continua', 'Cerrarlo todo y no ventilar nunca', 'Poner más cojines'], obvia: true, e: 'Respiramos, cocinamos y nos duchamos: el aire se carga y hay que renovarlo.' },
-      { p: '¿Qué hace el ComfoAir, la caja blanca de arriba?', o: ['Saca el aire usado y mete aire nuevo', 'Enfría la nevera', 'Da la hora'], obvia: true, e: 'Es el recuperador de calor: la «nariz y los pulmones» de la casa.' },
-      { p: '¿Por dónde sale el aire nuevo hacia la casa?', o: ['Por su lado derecho: es la brisa azulada que ves', 'Por el suelo del baño', 'Por la lámpara'], e: 'Sale directo a la estancia, sin conductos de impulsión: el loft es un solo espacio pequeño.' },
-      { p: 'El aire que sale de casa está calentito. ¿Qué hace el ComfoAir con ese calor?', o: ['Se lo pasa al aire que entra', 'Lo tira a la calle sin más', 'Lo guarda en una caja'], e: '¡Eso es recuperar calor! Los dos aires no se mezclan: solo pasa el calor de uno a otro.' }],
-    explico: [
-      { p: '¿Por qué una casa muy hermética necesita ventilación mecánica?', o: ['Porque ya no entra aire por las rendijas y hay que renovarlo de forma controlada', 'Porque hace más calor dentro', 'No la necesita: basta con la puerta'], e: 'La hermeticidad evita corrientes y pérdidas; la ventilación pone el aire nuevo que necesitas, cuando y por donde toca.' },
-      { p: 'En el intercambiador, ¿se mezclan el aire que sale y el que entra?', o: ['No: van por vías separadas y solo pasa el calor', 'Sí, se mezclan para templarse', 'Solo se mezclan en verano'], e: 'Circulan por láminas finas separadas. En el ensayo del equipo se comprueba además si hay una pequeña fuga interna.' },
-      { p: '¿De dónde saca el aire usado?', o: ['Del baño, donde se generan humedad y olores', 'Del dormitorio, para que duermas mejor', 'Directamente de la calle'], e: 'Por una rejilla del techo y un conducto de 12 × 4 cm escondido en la pared. Míralo con 🩻 Rayos X.' },
-      { p: '¿El recuperador sustituye a la calefacción?', o: ['No: reduce mucho lo que se pierde al ventilar, pero la casa tiene su aerotermia', 'Sí, calienta toda la casa él solo', 'Solo si hace sol'], e: 'Es ventilación eficiente, no una calefacción. En verano también ayuda: el aire interior más fresco templa el que entra.' }],
-    tecnico: [
-      { p: 'El certificado PHI del ComfoAir 70 indica η<sub>HR</sub> = 85 %. ¿Qué significa?', o: ['Que en ensayo recupera el 85 % del calor, con las correcciones del método PHI', 'Que gasta un 85 % menos de electricidad', 'Que filtra el 85 % del polvo'], e: 'Es la recuperación de calor efectiva medida con el método de ensayo del Passivhaus Institut (certificado 0826vs03). No es una medida en esta casa.', c: 'Para comparar equipos, usa el η<sub>HR</sub> certificado por el PHI y no el dato de catálogo: el método PHI aplica las mismas reglas a todos y los hace comparables.' },
-      { p: '¿Qué rango de caudal continuo tiene certificado?', o: ['15-25 m³/h', '60-120 m³/h', '100-200 m³/h'], e: 'Certificado PHI: 15-25 m³/h en continuo; hasta 40 m³/h solo a demanda, de forma puntual.', c: 'Elige un equipo que trabaje la mayor parte del tiempo dentro de su rango continuo certificado: es donde se garantizan la eficiencia y el consumo ensayados. El punto de partida es el caudal del PHPP, contrastado con la ficha del fabricante.' },
-      { p: 'Su potencia eléctrica específica es 0,24 Wh/m³. A 25 m³/h, ¿cuánto consume el ventilador?', o: ['≈ 6 W', '≈ 60 W', '≈ 600 W'], e: '0,24 Wh/m³ · 25 m³/h = 6 W (valor de ensayo del certificado).', c: 'Aquí está la ventaja: con 0 °C fuera y 20 °C dentro, a 25 m³/h el modelo didáctico (η<sub>t</sub> = 0,85 hipotética) recupera unos 145 W de calor gastando unos 6 W eléctricos. Por eso merece la pena un buen ventilador y un buen intercambiador.' },
-      { p: 'Es un equipo entálpico: recupera también humedad (η<sub>x</sub> = 64 % en ensayo). ¿Qué aporta en invierno?', o: ['Evita que el aire interior se quede demasiado seco', 'Provoca condensaciones en las ventanas', 'No aporta nada'], e: 'Devuelve al aire nuevo parte de la humedad del aire extraído. El 64 % es de ensayo; en uso real depende del clima, el caudal y la ocupación.', c: 'Recomendación general: en casas pequeñas, con poca ocupación o en climas secos en invierno, el recuperador entálpico suele mejorar el confort. Si la casa genera mucha humedad, valóralo con el proyectista.' }],
-    valor: ['Aire limpio y renovado todo el día, también con las ventanas cerradas.', 'Mucho menos calor perdido al ventilar: la calefacción trabaja menos.', 'Parte del polvo y el polen se queda en el filtro.', 'Humedad interior más estable (equipo entálpico).', 'Mantenimiento: revisar y cambiar los filtros según indique el fabricante.'] },
   explico: `<canvas class="anim" data-anim="intercambiador"></canvas>
 <p>Una casa muy hermética necesita ventilar siempre, aunque esté todo cerrado. Si lo haces abriendo la ventana en invierno, entra aire limpio pero también frío.</p>
 <p>El recuperador saca el aire usado de casa y mete aire nuevo de la calle. Dentro tiene un intercambiador de láminas finas: <b>los dos aires circulan por vías separadas</b> y el calor pasa del que sale al que entra (en ensayo se mide si hay una pequeña fuga interna).</p>
@@ -445,6 +431,94 @@ const CONCEPTOS = [
     { p: '¿Por qué en una casa bien aislada basta con menos temperatura de aire?', o: ['Porque el aire es distinto', 'Porque las superficies interiores están más templadas', 'Porque hay menos luz', 'Porque el reloj del termostato va adelantado'], b: 1, e: 'Las superficies templadas reducen la pérdida de calor del cuerpo por radiación.' }
   ] }
 ];
+// v0.5.15 (Andreu, lote 24): preguntas cortas encadenadas en los 5 temas, por nivel. «obvia»: la buena se reconoce fácil y pasa sola. «v»: escena 3D de la pregunta. En técnico, «c» = consejo (recomendación general).
+const CADENAS = {
+ventilacion: {
+  juego: [
+    { v: 'brisa', p: '¿Qué necesita una casa para que su aire esté siempre limpio?', o: ['Renovarlo de forma continua', 'Cerrarlo todo y no ventilar nunca', 'Poner más cojines'], obvia: true, e: 'Respiramos, cocinamos y nos duchamos: el aire se carga y hay que renovarlo.' },
+    { v: 'aire', p: '¿Qué hace el ComfoAir, la caja blanca de arriba?', o: ['Saca el aire usado y mete aire nuevo', 'Enfría la nevera', 'Da la hora'], obvia: true, e: 'Es el recuperador de calor: la «nariz y los pulmones» de la casa.' },
+    { v: 'brisa', p: '¿Por dónde sale el aire nuevo hacia la casa?', o: ['Por su lado derecho: es la brisa azulada que ves', 'Por el suelo del baño', 'Por la lámpara'], e: 'Sale directo a la estancia, sin conductos de impulsión: el loft es un solo espacio pequeño.' },
+    { v: 'aire', p: 'El aire que sale de casa está calentito. ¿Qué hace el ComfoAir con ese calor?', o: ['Se lo pasa al aire que entra', 'Lo tira a la calle sin más', 'Lo guarda en una caja'], e: '¡Eso es recuperar calor! Los dos aires no se mezclan: solo pasa el calor de uno a otro.' }],
+  explico: [
+    { v: 'fugas', p: '¿Por qué una casa muy hermética necesita ventilación mecánica?', o: ['Porque ya no entra aire por las rendijas y hay que renovarlo de forma controlada', 'Porque hace más calor dentro', 'No la necesita: basta con la puerta'], e: 'La hermeticidad evita corrientes y pérdidas; la ventilación pone el aire nuevo que necesitas, cuando y por donde toca.' },
+    { v: 'aire', p: 'En el intercambiador, ¿se mezclan el aire que sale y el que entra?', o: ['No: van por vías separadas y solo pasa el calor', 'Sí, se mezclan para templarse', 'Solo se mezclan en verano'], e: 'Circulan por láminas finas separadas. En el ensayo del equipo se comprueba además si hay una pequeña fuga interna.' },
+    { v: 'brisa', p: '¿De dónde saca el aire usado?', o: ['Del baño, donde se generan humedad y olores', 'Del dormitorio, para que duermas mejor', 'Directamente de la calle'], e: 'Por una rejilla del techo y un conducto de 12 × 4 cm escondido en la pared. Míralo con 🩻 Rayos X.' },
+    { v: 'bomba', p: '¿El recuperador sustituye a la calefacción?', o: ['No: reduce mucho lo que se pierde al ventilar, pero la casa tiene su aerotermia', 'Sí, calienta toda la casa él solo', 'Solo si hace sol'], e: 'Es ventilación eficiente, no una calefacción. En verano también ayuda: el aire interior más fresco templa el que entra.' }],
+  tecnico: [
+    { v: 'aire', p: 'El certificado PHI del ComfoAir 70 indica η<sub>HR</sub> = 85 %. ¿Qué significa?', o: ['Que en ensayo recupera el 85 % del calor, con las correcciones del método PHI', 'Que gasta un 85 % menos de electricidad', 'Que filtra el 85 % del polvo'], e: 'Es la recuperación de calor efectiva medida con el método de ensayo del Passivhaus Institut (certificado 0826vs03). No es una medida en esta casa.', c: 'Para comparar equipos, usa el η<sub>HR</sub> certificado por el PHI y no el dato de catálogo: el método PHI aplica las mismas reglas a todos y los hace comparables.' },
+    { v: 'brisa', p: '¿Qué rango de caudal continuo tiene certificado?', o: ['15-25 m³/h', '60-120 m³/h', '100-200 m³/h'], e: 'Certificado PHI: 15-25 m³/h en continuo; hasta 40 m³/h solo a demanda, de forma puntual.', c: 'Elige un equipo que trabaje la mayor parte del tiempo dentro de su rango continuo certificado: es donde se garantizan la eficiencia y el consumo ensayados. El punto de partida es el caudal del PHPP, contrastado con la ficha del fabricante.' },
+    { v: 'aire', p: 'Su potencia eléctrica específica es 0,24 Wh/m³. A 25 m³/h, ¿cuánto consume el ventilador?', o: ['≈ 6 W', '≈ 60 W', '≈ 600 W'], e: '0,24 Wh/m³ · 25 m³/h = 6 W (valor de ensayo del certificado).', c: 'Aquí está la ventaja: con 0 °C fuera y 20 °C dentro, a 25 m³/h el modelo didáctico (η<sub>t</sub> = 0,85 hipotética) recupera unos 145 W de calor gastando unos 6 W eléctricos.' },
+    { v: 'aire', p: 'Es un equipo entálpico: recupera también humedad (η<sub>x</sub> = 64 % en ensayo). ¿Qué aporta en invierno?', o: ['Evita que el aire interior se quede demasiado seco', 'Provoca condensaciones en las ventanas', 'No aporta nada'], e: 'Devuelve al aire nuevo parte de la humedad del aire extraído. El 64 % es de ensayo; en uso real depende del clima, el caudal y la ocupación.', c: 'Recomendación general: en casas pequeñas, con poca ocupación o en climas secos en invierno, el recuperador entálpico suele mejorar el confort. Si la casa genera mucha humedad, valóralo con el proyectista.' }],
+  valor: ['Aire limpio y renovado todo el día, también con las ventanas cerradas.', 'Mucho menos calor perdido al ventilar: la calefacción trabaja menos.', 'Parte del polvo y el polen se queda en el filtro.', 'Humedad interior más estable (equipo entálpico).', 'Mantenimiento: revisar y cambiar los filtros según indique el fabricante.'] },
+aislamiento: {
+  juego: [
+    { v: 'muro', p: '¿Qué hace un buen aislamiento?', o: ['Frena el calor para que no se escape', 'Hace la casa más ruidosa', 'Cambia el color de la pared'], obvia: true, e: 'Como un abrigo: el calor de dentro se queda dentro.' },
+    { v: 'muro', p: '¿De qué es el aislamiento de la fachada?', o: ['De corcho natural', 'De chocolate', 'De cristal'], obvia: true, e: 'Corcho natural de 8 cm, por dentro de la fachada.' },
+    { v: 'muro', p: '¿Por qué aísla tan bien el corcho?', o: ['Porque guarda aire quieto en celdillas diminutas', 'Porque pesa mucho', 'Porque brilla'], e: 'El aire quieto conduce muy mal el calor, y el corcho lo encierra en millones de celdillas.' },
+    { v: 'muro', p: '¿Hubo que talar árboles para sacar el corcho?', o: ['No: la corteza del alcornoque se recoge sin talarlo', 'Sí, hay que cortarlos', 'Es corcho de plástico'], e: 'Es un material natural y renovable.' }],
+  explico: [
+    { v: 'muro', p: 'En invierno, ¿hacia dónde viaja el calor?', o: ['De dentro, caliente, hacia fuera, frío', 'De fuera hacia dentro', 'No se mueve'], e: 'Siempre de lo caliente a lo frío. El aislamiento lo frena por el camino.' },
+    { v: 'muro', p: '¿Dónde se colocó el corcho en Petit-Passiv?', o: ['Por dentro de la fachada', 'Por fuera, tapando la fachada', 'Debajo del suelo'], e: 'Por dentro: así no se tocó el aspecto exterior del edificio.' },
+    { v: 'muro', p: '8 cm de corcho o todo el ladrillo del muro: ¿quién frena más el calor?', o: ['El corcho', 'El ladrillo', 'Los dos igual'], e: 'El corcho conduce unas 15 veces menos que el ladrillo (λ 0,039 frente a 0,57 en el PHPP).' },
+    { v: 'muro', p: 'Si duplicas el espesor de aislamiento, la pérdida de calor…', o: ['Baja, pero no llega a la mitad', 'Baja justo a la mitad', 'No cambia'], e: 'Las demás capas también resisten: el aislamiento rinde cada vez un poco menos por centímetro.' }],
+  tecnico: [
+    { v: 'muro', p: 'La U del muro con 80 mm de corcho (PHPP) es…', o: ['0,386 W/(m²·K)', '0,039 W/(m²·K)', '1,59 W/(m²·K)'], e: '0,039 es la λ del corcho, no la U del muro completo.', c: 'No confundas λ (propiedad del material) con U (del muro entero). Para comparar soluciones, pide siempre la U del conjunto.' },
+    { v: 'muro', p: '¿Cómo se calcula la U de un muro de varias capas?', o: ['U = 1 / (R<sub>si</sub> + Σ e/λ + R<sub>se</sub>)', 'U = λ · e', 'U = e / λ'], e: 'Se suman las resistencias de todas las capas y de las dos superficies, y se invierte.', c: 'Con esta fórmula puedes comparar espesores antes de decidir: los primeros centímetros son los que más rinden.' },
+    { v: 'muro', p: 'En el dormitorio, Nita-Cotton de 80 mm da U 0,549, con +0,145 por la perfilería. ¿Qué es ese +0,145?', o: ['El efecto de los perfiles metálicos que atraviesan el aislamiento', 'Un error del PHPP', 'Lo que aporta el sol'], e: 'Los perfiles son pequeños puentes térmicos que se repiten.', c: 'En trasdosados autoportantes, los perfiles empeoran la U: valora perfiles con rotura de puente o una capa continua adicional.' },
+    { v: 'muro', p: '¿Qué ventaja tiene aislar por dentro en una rehabilitación como esta?', o: ['No cambia la fachada del edificio y se hace desde la vivienda', 'Siempre aísla mejor que por fuera', 'No hay que cuidar la humedad'], e: 'Fue clave para no tocar el exterior del edificio.', c: 'Aislar por dentro exige cuidar el vapor y los encuentros con forjados y tabiques: estudia condensaciones y puentes térmicos con el proyectista.' }],
+  valor: ['Paredes más templadas al tacto: más confort con menos calefacción.', 'Menos calor que se escapa en invierno y menos que entra en verano.', 'Material natural y renovable.', 'Se hizo sin tocar la fachada del edificio.'] },
+ventanas: {
+  juego: [
+    { v: 'ventana', p: '¿Cuántos vidrios tiene la balconera?', o: ['Tres', 'Uno', 'Ninguno'], obvia: true, e: 'Triple vidrio: tres hojas de vidrio con gas entre ellas.' },
+    { v: 'ventana', p: '¿Qué deja entrar una buena ventana?', o: ['La luz y el sol', 'La lluvia', 'Las corrientes de aire'], obvia: true, e: 'Luz natural y, cuando hay sol, algo de calor.' },
+    { v: 'ventana', p: '¿Qué hay entre los vidrios?', o: ['Gas argón', 'Agua', 'Arena'], e: 'El argón frena el paso del calor mejor que el aire.' },
+    { v: 'ventana', p: 'Junto a una ventana vieja notas frío aunque esté cerrada. ¿Por qué?', o: ['Porque su vidrio está frío y tu cuerpo le cede calor', 'Porque está abierta', 'Por la luz'], e: 'Con triple vidrio, la cara interior queda casi a la temperatura de la habitación.' }],
+  explico: [
+    { v: 'ventana', p: '¿De qué depende lo que pierde una ventana?', o: ['Del vidrio, el marco, los bordes y cómo se instala', 'Solo del grosor del vidrio', 'Del color de la cortina'], e: 'Una ventana es un conjunto: el punto más débil suele estar en el marco y en la junta con el muro.' },
+    { v: 'ventana', p: 'Con 0 °C fuera y 20 °C dentro, la cara interior de este vidrio queda a…', o: ['≈ 18 °C', '≈ 5 °C', '≈ 25 °C'], e: '20 − 0,13 · 0,84 · 20 ≈ 17,8 °C: casi como el aire de la habitación.' },
+    { v: 'ventana', p: '¿Por qué entra poco sol directo en invierno?', o: ['Por el edificio de enfrente, alto y cercano', 'Porque el vidrio es opaco', 'Porque la fachada mira al sur'], e: 'El PHPP modela un obstáculo de unos 10 m a 3,42 m: factor de sombra de invierno 0,23.' },
+    { v: 'ventana', p: 'Y en verano, ¿qué ventaja tiene esa sombra?', o: ['Ayuda a no recalentarse', 'Ninguna', 'Hace más ruido'], e: 'Menos sol directo significa menos calor que entra cuando no lo quieres.' }],
+  tecnico: [
+    { v: 'ventana', p: 'Vidrio U<sub>g</sub> 0,84 y balconera instalada U<sub>w,inst</sub> 1,42. ¿Por qué la ventana instalada es peor que el vidrio?', o: ['Por el marco, el borde del vidrio y la junta de instalación', 'Por un error de medida', 'Porque el argón se escapa'], e: 'U<sub>w,inst</sub> suma el vidrio, el marco, el intercalario (Ψ<sub>g</sub>) y la instalación (Ψ<sub>inst</sub>).', c: 'Pide siempre la U<sub>w</sub> instalada y no solo la U<sub>g</sub> del vidrio: en ventanas pequeñas el marco y la junta pesan mucho.' },
+    { v: 'ventana', p: 'El intercalario no está certificado y el PHPP usa Ψ<sub>g</sub> 0,06 (mayorado). ¿Qué es el intercalario?', o: ['El separador del borde entre los vidrios', 'El tirador de la ventana', 'La persiana'], e: 'Es la pieza que separa y sella los vidrios en su perímetro.', c: 'Un intercalario de borde cálido certificado mejora el perímetro del vidrio y reduce el riesgo de condensación en el borde.' },
+    { v: 'ventana', p: 'El vidrio tiene g = 0,56. ¿Qué mide el factor g?', o: ['La fracción de energía solar que atraviesa el vidrio', 'La U del marco', 'El ruido que aísla'], e: 'Un 56 % de la energía solar que llega al vidrio pasa al interior.', c: 'En fachadas soleadas busca el equilibrio: g alto para ganar sol en invierno y protección solar exterior para el verano.' },
+    { v: 'ventana', p: 'El PHPP no incluye protección solar móvil. ¿Qué ayuda en verano en Petit-Passiv?', o: ['La sombra del patio y el estor', 'Nada', 'El ComfoAir'], e: 'El edificio de enfrente da sombra; el estor ayuda con la luz y el deslumbramiento.', c: 'La protección solar más eficaz es la exterior: frena el calor antes de que atraviese el vidrio. Un estor interior ayuda sobre todo con el deslumbramiento.' }],
+  valor: ['Superficies interiores templadas: confort junto a la ventana.', 'Menos pérdidas por el punto más débil de la fachada.', 'Luz natural sin corrientes frías.', 'Menos riesgo de condensación en el vidrio.'] },
+hermeticidad: {
+  juego: [
+    { v: 'fugas', p: 'Un abrigo buenísimo con la cremallera abierta… ¿abriga?', o: ['No mucho: se cuela el frío', 'Sí, igual', 'Todavía más'], obvia: true, e: 'El aislamiento es el abrigo; la hermeticidad es cerrar la cremallera.' },
+    { v: 'fugas', p: '¿Qué se cuela por una rendija?', o: ['Aire', 'Luz de colores', 'Nada'], obvia: true, e: 'Aire frío en invierno, aire caliente en verano… y energía que se escapa.' },
+    { v: 'fugas', p: '¿Cómo se comprueba si una casa tiene fugas?', o: ['Con un ventilador en la puerta que mide el aire que se escapa', 'Mirándola de lejos', 'Con un termómetro en el jardín'], e: 'Es el ensayo de puerta soplante, a 50 Pa de diferencia de presión.' },
+    { v: 'brisa', p: 'Si la casa no tiene rendijas, ¿cómo entra el aire nuevo?', o: ['Por la ventilación controlada', 'No entra', 'Abriendo agujeros en las paredes'], e: 'Por eso Petit-Passiv tiene su recuperador de calor.' }],
+  explico: [
+    { v: 'fugas', p: 'Además de aire, ¿qué puede pasar por las rendijas?', o: ['Vapor de agua, que puede condensar en algunos encuentros', 'Electricidad', 'Nada más'], e: 'Por eso la hermeticidad también protege los materiales.' },
+    { v: 'fugas', p: '¿A qué diferencia de presión se hace el ensayo?', o: ['50 Pa', '5 Pa', '500 Pa'], e: 'Es mucho más que la habitual en uso, para que las fugas se midan bien.' },
+    { v: 'fugas', p: '¿Qué n50 figura en el PHPP de Petit-Passiv?', o: ['0,96 por hora', '9,6 por hora', '96 por hora'], e: 'Muy bajo para rehabilitar un antiguo local. Pendiente de contrastar con el informe del ensayo.' },
+    { v: 'fugas', p: '¿Qué límite pide el Edificio de baja demanda PHI?', o: ['≤ 1,0 por hora', '≤ 0,6 por hora', 'Ninguno'], e: 'Passivhaus pide ≤ 0,6; EnerPHit y Edificio de baja demanda PHI, ≤ 1,0. Es uno de varios requisitos.' }],
+  tecnico: [
+    { v: 'fugas', p: 'n50 = V̇<sub>50</sub> / V<sub>n50</sub>. Con V<sub>n50</sub> = 141,1 m³ y n50 = 0,96, ¿cuánto aire se escapa a 50 Pa?', o: ['≈ 135 m³/h', '≈ 14 m³/h', '≈ 1.350 m³/h'], e: '0,96 · 141,1 ≈ 135 m³/h a 50 Pa (valores del PHPP).', c: 'Dibuja la capa hermética en el proyecto como una línea continua en planos y secciones antes de la obra: corregirla después es caro.' },
+    { v: 'fugas', p: '¿Se puede deducir la renovación diaria de aire a partir del n50?', o: ['No directamente: depende del viento, las temperaturas y la exposición', 'Sí, es la misma', 'Sí, dividiendo entre 2'], e: 'El n50 es una medida de ensayo a 50 Pa, no la infiltración en uso.', c: 'Haz un ensayo intermedio con la capa hermética aún accesible, antes de los acabados, para poder sellar lo que aparezca.' },
+    { v: 'fugas', p: 'En la cubierta se usó membrana Aerosana Viscon. ¿Qué papel tiene?', o: ['Forma la capa hermética al aire en la cubierta', 'Aísla del ruido', 'Es la teja'], e: 'Es el material de hermeticidad que recoge el PHPP para la cubierta.', c: 'En los encuentros (medianera, ventanas, cajas eléctricas) usa cintas y piezas del mismo sistema y comprueba que son compatibles.' },
+    { v: 'fugas', p: 'Las cajas eléctricas que atraviesan la capa hermética son…', o: ['Un punto típico de fuga: cajas estancas o bien selladas', 'Siempre herméticas', 'Irrelevantes'], e: 'Cada perforación es una posible fuga.', c: 'Agrupa las instalaciones en un trasdosado técnico por dentro de la capa hermética: menos perforaciones, menos fugas.' }],
+  valor: ['Sin corrientes de aire ni rincones fríos.', 'Menos calor perdido por infiltración.', 'Protege los materiales de condensaciones.', 'Permite que la ventilación con recuperación funcione como debe.'] },
+confort: {
+  juego: [
+    { v: 'confort', p: '¿Qué notas junto a una pared muy fría?', o: ['Frío, aunque el aire esté a 21 °C', 'Calor', 'Nada'], obvia: true, e: 'Tu cuerpo también cede calor a las superficies que le rodean.' },
+    { v: 'bomba', p: '¿Cuántas máquinas dan calor, fresco y agua caliente en Petit-Passiv?', o: ['Una sola: la aerotermia', 'Cinco', 'Ninguna'], obvia: true, e: 'La Panasonic Aquarea lo hace todo.' },
+    { v: 'bomba', p: '¿De dónde toma el calor la unidad exterior del patio?', o: ['Del aire de fuera', 'De la nevera', 'De las bombillas'], e: 'Incluso con aire fresco fuera, la bomba de calor saca energía de él.' },
+    { v: 'confort', p: '¿Qué reparte el calor o el fresco en el loft?', o: ['El fancoil, encima de la balconera', 'La lámpara', 'El espejo'], e: 'Con su carcasa de pino, mueve el aire templado por la casa.' }],
+  explico: [
+    { v: 'confort', p: 'Además del aire, ¿con qué intercambia calor tu cuerpo?', o: ['Con las paredes, el suelo y las ventanas', 'Con nada más', 'Solo con la ropa'], e: 'Con superficies templadas estás a gusto con el aire algo más bajo.' },
+    { v: 'confort', p: '¿Qué consignas usa el PHPP?', o: ['20 °C en invierno y 25 °C en verano', '25 °C en invierno y 20 °C en verano', '18 °C y 30 °C'], e: 'Son las condiciones de cálculo del PHPP.' },
+    { v: 'confort', p: 'En verano, ¿qué ayuda a no recalentarse?', o: ['La sombra, ventilar de noche cuando refresca y, si hace falta, la aerotermia', 'Cerrarlo todo de día y de noche', 'Encender el horno'], e: 'Primero evitar que entre el calor; después, sacarlo.' },
+    { v: 'bomba', p: '¿Tiene calefacción el trastero del patio?', o: ['No: queda fuera de la envolvente', 'Sí', 'Solo en Navidad'], e: 'La envolvente marca qué parte se calienta y se enfría.' }],
+  tecnico: [
+    { v: 'confort', p: 'Con aire en calma, la temperatura operativa es aproximadamente…', o: ['(θ<sub>aire</sub> + θ<sub>radiante media</sub>) / 2', 'θ<sub>aire</sub> · 2', 'La temperatura exterior'], e: 'Por eso las superficies cuentan tanto como el aire.', c: 'Con superficies templadas puedes bajar la consigna del aire sin perder confort, y cada grado menos es calefacción que te ahorras.' },
+    { v: 'confort', p: 'Con U 0,386, 20 °C dentro y 0 °C fuera, ¿a qué temperatura queda la cara interior del muro (R<sub>si</sub> 0,13)?', o: ['≈ 19 °C', '≈ 10 °C', '≈ 0 °C'], e: 'θ<sub>si</sub> = 20 − 0,13 · 0,386 · 20 ≈ 19,0 °C.', c: 'Cuanto más cerca esté la superficie de la temperatura del aire, menos sensación de pared fría y menos riesgo de condensación superficial.' },
+    { v: 'confort', p: 'El PHPP estima un 16,8 % de horas por encima de 25 °C sin refrigeración. ¿Qué es ese dato?', o: ['Un escenario de cálculo, no una medida', 'Una medida real de la casa', 'Un error del PHPP'], e: 'El proyecto cuenta con refrigeración por fancoil.', c: 'Para evitar el sobrecalentamiento, por orden: sombra exterior, ventilación nocturna y, al final, refrigeración.' },
+    { v: 'bomba', p: 'Una sola aerotermia para calefacción, refrigeración y agua caliente. ¿Ventaja principal?', o: ['Casa 100 % eléctrica, sin combustión y lista para renovables', 'Necesita gas', 'Solo sirve en verano'], e: 'Sin llamas ni humos dentro de casa.', c: 'Dimensiona la bomba de calor con la demanda real, que es baja en una casa eficiente: una máquina demasiado grande arranca y para sin parar.' }],
+  valor: ['Confort estable todo el año con poca energía.', 'Sin combustión dentro de casa.', 'Una sola máquina para calor, fresco y agua caliente.', 'Preparada para el autoconsumo solar.'] } };
+CONCEPTOS.forEach(c => { if (CADENAS[c.id]) c.cadena = CADENAS[c.id]; });
 
 /* =========================================================
    4. PANEL, PROGRESO, LISTA 2D
@@ -462,27 +536,28 @@ function cadena(body, c, m) { const L = c.cadena && c.cadena[m]; if (!L) return;
   const NIV = { juego: 'Juego · muy fácil', explico: 'Te lo explico', tecnico: 'Súper técnico · con consejos' };
   const mezcla = (o, k) => { const idx = o.map((_, j) => j); const r = (k * 7 + o.length) % o.length; return idx.map(j => idx[(j + r) % o.length]); };
   const verResto = () => { resto.hidden = false; if (m === 'explico') resto.querySelectorAll('canvas.anim').forEach(animar); };
-  function fin() { box.innerHTML = ''; box.classList.add('cad-fin'); const d = document.createElement('div'); d.innerHTML = `<div class="big">${bien === L.length ? '🌟' : '👏'}</div><div class="cad-p">${bien} de ${L.length} a la primera</div><div style="font:500 14px system-ui;opacity:.85">${m === 'tecnico' ? 'Ya tienes la visión técnica y los consejos.' : m === 'explico' ? 'Ya sabes el porqué. ¿Te atreves con el nivel Súper técnico?' : '¡Genial! Cuando quieras, prueba «Te lo explico».'}</div>`; box.appendChild(d);
+  function fin() { box.innerHTML = ''; box.classList.add('cad-fin'); if (m === 'tecnico' && !estado.completo[c.id]) { estado.completo[c.id] = Date.now(); guarda(); progreso(); } const d = document.createElement('div'); d.innerHTML = `<div class="big">${bien === L.length ? '🌟' : '👏'}</div><div class="cad-p">${bien} de ${L.length} a la primera</div><div style="font:500 14px system-ui;opacity:.85">${m === 'tecnico' ? 'Ya tienes la visión técnica y los consejos.' : m === 'explico' ? 'Ya sabes el porqué. ¿Te atreves con el nivel Súper técnico?' : '¡Genial! Cuando quieras, prueba «Te lo explico».'}</div>`; box.appendChild(d);
     if (m === 'tecnico' && c.cadena.valor) { const v = document.createElement('div'); v.className = 'cad-c'; v.style.textAlign = 'left'; v.innerHTML = '<b>⭐ Lo que aporta a tu casa</b><ul></ul>'; for (const t of c.cadena.valor) { const li = document.createElement('li'); li.textContent = t; v.querySelector('ul').appendChild(li); } box.appendChild(v); }
     const a = document.createElement('div'); a.className = 'cad-a'; a.style.justifyContent = 'center'; const sig = { juego: 'explico', explico: 'tecnico' }[m];
     if (sig) { const b = document.createElement('button'); b.className = 'pri'; b.textContent = sig === 'explico' ? 'Te lo explico ›' : 'Súper técnico ›'; b.onclick = () => pestaña(sig); a.appendChild(b); }
     const r = document.createElement('button'); r.textContent = '↻ Repetir'; r.onclick = () => pestaña(m); a.appendChild(r); box.appendChild(a); verResto(); }
   function pinta() { if (i >= L.length) return fin(); const q = L[i]; box.innerHTML = ''; let primera = true;
     const top = document.createElement('div'); top.className = 'cad-top'; top.innerHTML = `<span>${NIV[m]}</span><span class="cad-pts">${L.map((_, k) => `<i class="${k < i ? 'ya' : k === i ? 'on' : ''}"></i>`).join('')}</span>`; box.appendChild(top);
+    if (q.v && window.MINI3D) { const h3 = document.createElement('div'); h3.className = 'cad-3dh'; box.appendChild(h3); MINI3D.show(h3, q.v); }
     const p = document.createElement('div'); p.className = 'cad-p'; p.innerHTML = q.p; box.appendChild(p);
     const bs = mezcla(q.o, i + m.length).map(j => { const b = document.createElement('button'); b.className = 'op'; b.textContent = q.o[j]; b.dataset.j = j; box.appendChild(b); return b; });
     const res = () => { const e = document.createElement('div'); e.className = 'cad-e'; e.innerHTML = q.e; box.appendChild(e); if (q.c) { const k = document.createElement('div'); k.className = 'cad-c'; k.innerHTML = '<b>💡 Consejo</b> · ' + q.c; box.appendChild(k); } };
     bs.forEach(b => b.onclick = () => { const ok = +b.dataset.j === 0; b.classList.add(ok ? 'ok' : 'ko'); if (!ok) { primera = false; b.disabled = true; if (box.querySelector('.cad-e')) return; const e = document.createElement('div'); e.className = 'cad-e'; e.textContent = 'Casi… prueba otra.'; box.appendChild(e); return; }
-      if (primera) bien++; bs.forEach(x => x.disabled = true); const skp = box.querySelector('.cad-skip'); if (skp) skp.remove(); box.querySelector('.cad-e') && box.querySelector('.cad-e').remove();
+      if (primera) bien++; if (window.MINI3D) MINI3D.pulso(); bs.forEach(x => x.disabled = true); const skp = box.querySelector('.cad-skip'); if (skp) skp.remove(); box.querySelector('.cad-e') && box.querySelector('.cad-e').remove();
       if (q.obvia) { const e = document.createElement('div'); e.className = 'cad-e'; e.innerHTML = '✅ ¡Claro! ' + q.e; box.appendChild(e); setTimeout(() => { i++; pinta(); }, 1700); return; }
       res(); const a = document.createElement('div'); a.className = 'cad-a'; const n = document.createElement('button'); n.className = 'pri'; n.textContent = i < L.length - 1 ? 'Siguiente ›' : 'Terminar ›'; n.onclick = () => { i++; pinta(); }; a.appendChild(n); box.appendChild(a); n.focus({ preventScroll: true }); });
-    const sk = document.createElement('div'); sk.className = 'cad-a cad-skip'; sk.style.justifyContent = 'flex-start'; const s2 = document.createElement('button'); s2.textContent = 'Saltar preguntas ↓'; s2.style.cssText = 'border:0;padding:4px 0;font:600 12px system-ui;opacity:.6;background:transparent;color:#fff;cursor:pointer'; s2.onclick = () => { box.remove(); verResto(); }; sk.appendChild(s2); box.appendChild(sk); }
+    const sk = document.createElement('div'); sk.className = 'cad-a cad-skip'; sk.style.justifyContent = 'flex-start'; const s2 = document.createElement('button'); s2.textContent = 'Saltar preguntas ↓'; s2.style.cssText = 'border:0;padding:4px 0;font:600 12px system-ui;opacity:.6;background:transparent;color:#fff;cursor:pointer'; s2.onclick = () => { box.remove(); verResto(); }; sk.appendChild(s2); if (resto.childNodes.length) box.appendChild(sk); }
   pinta(); }
 function pestaña(m) {
   modoActual = m; document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.m === m)); body.scrollTop = 0;
-  if (m === 'juego') abierto.juego(body);
+  if (m === 'juego') { if (abierto.cadena) body.innerHTML = ''; else abierto.juego(body); } // v0.5.15 (Andreu): las preguntas encadenadas sustituyen al juego antiguo
   else if (m === 'explico') { body.innerHTML = abierto.explico + `<p class="note">Fase 4: vídeo corto con locución. Texto en borrador para revisión de ChatGPT.</p>`; if (!abierto.cadena) body.querySelectorAll('canvas.anim').forEach(animar); }
-  else { body.innerHTML = abierto.tecnico + preguntasHTML(abierto); activaPreguntas(body, abierto); }
+  else { body.innerHTML = abierto.tecnico + (abierto.cadena ? '' : preguntasHTML(abierto)); if (!abierto.cadena) activaPreguntas(body, abierto); }
   cadena(body, abierto, m);
 }
 function cerrar() { panel.classList.remove('on'); panel.setAttribute('aria-hidden', 'true'); abierto = null; if (window.PP3D) PP3D.pausa(false); }
@@ -492,11 +567,12 @@ $('#close').onclick = cerrar;
 function progreso() {
   const n = CONCEPTOS.filter(c => estado.completo[c.id]).length, v = CONCEPTOS.filter(c => estado.visto[c.id]).length;
   if (window.PP3D && PP3D.progMision) PP3D.progMision(); else { $('#progt').textContent = `${n}/5` + (v > n ? ` · ${v} vistos` : ''); $('#prog').title = `${n} de 5 temas`; $('#progb').style.width = n * 20 + '%'; } // v0.5.3 (lote 14, A2): una sola meta, la misión de 34 puntos
-  document.querySelectorAll('#cards button').forEach(b => { const c = CONCEPTOS.find(x => x.id === b.dataset.id); b.querySelector('span').textContent = estado.completo[c.id] ? '✓ Descubierto: 3 preguntas acertadas' : estado.visto[c.id] ? 'Visitado: responde las 3 preguntas técnicas' : c.sub; b.querySelector('span').className = estado.completo[c.id] ? 'hecho' : ''; });
+  document.querySelectorAll('#cards button').forEach(b => { const c = CONCEPTOS.find(x => x.id === b.dataset.id); b.querySelector('span').textContent = estado.completo[c.id] ? '✓ Descubierto: Súper técnico completado' : estado.visto[c.id] ? 'Visitado: completa las preguntas de Súper técnico' : c.sub; b.querySelector('span').className = estado.completo[c.id] ? 'hecho' : ''; });
   if (window.PP3D) PP3D.marcar(estado);
   if (false && n === 5 && !estado.diploma) { estado.diploma = new Date().toLocaleDateString('es-ES'); guarda(); $('#dipfecha').textContent = estado.diploma; $('#diploma').hidden = false; $('#dipOk').focus(); }
 }
 $('#dipOk').onclick = () => $('#diploma').hidden = true;
+window.PPX_T = { abrir: id => abrir(CONCEPTOS.find(c => c.id === id)), C: () => CONCEPTOS, estado: () => estado }; // v0.5.15: gancho de pruebas
 
 // plano 2D (SVG) con puntos. Escala 60 px/m. Fachada abajo.
 function planoSVG(nivel) {
@@ -566,7 +642,52 @@ else {
 /* =========================================================
    6. ESCENA 3D
    ========================================================= */
+/* v0.5.15 (Andreu, lote 24): escenas 3D pequeñas dentro de las preguntas (un solo renderizador compartido, estilo holograma) */
+function mini3D(THREE) {
+  let R; try { R = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { return; }
+  R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.domElement.className = 'cad-3d';
+  const cam = new THREE.PerspectiveCamera(38, 2.4, 0.05, 50); let sc = null, cur = '', t0 = performance.now(), pul = 0, tic = null, vivo = false;
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const neon = (c, o = 1) => new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false });
+  const caja = (w, h, d, c, o) => new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, d)), neon(c, o));
+  const velo = (w, h, d, c, o) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const spr = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 64; const g = cv.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(cv); })();
+  // nube de partículas: f(i, u, p) coloca la partícula i en la fase u (0-1) y devuelve [r,g,b] o nada
+  function nube(n, tam, f) { const g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), c = new Float32Array(n * 3); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+    const m = new THREE.Points(g, new THREE.PointsMaterial({ size: tam * 2.3, map: spr, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); const fase = Array.from({ length: n }, () => Math.random()), v = V(0, 0, 0);
+    m.userData.tic = (dt, vel) => { for (let i = 0; i < n; i++) { fase[i] = (fase[i] + dt * vel * (0.8 + (i % 5) * 0.08)) % 1; const col = f(i, fase[i], v) || [1, 1, 1]; p.set([v.x, v.y, v.z], i * 3); c.set(col, i * 3); } g.attributes.position.needsUpdate = true; g.attributes.color.needsUpdate = true; }; return m; }
+  const mix = (a, b, u) => a.map((x, k) => x + (b[k] - x) * u);
+  const AZ = [0.23, 0.65, 1], NA = [1, 0.55, 0.17], AM = [1, 0.85, 0.35], BL = [0.9, 0.95, 1];
+  const rejilla = s => { const g = new THREE.GridHelper(4, 16, 0x2b6f8f, 0x16384a); g.material.transparent = true; g.material.opacity = 0.35; g.position.y = -0.62; s.add(g); };
+  const ESC = {
+    aire(s) { s.add(caja(1.3, 0.5, 0.8, 0xe8f4ff, 0.9)); for (let k = -4; k <= 4; k++) { const l = caja(0.02, 0.38, 0.62, 0x6fd0ff, 0.35); l.position.x = k * 0.09; l.rotation.y = 0.78; s.add(l); }
+      s.add(nube(90, 0.09, (i, u, v) => { if (i % 2) { v.set(1.6 - u * 3.2, 0.08 * Math.sin(u * 9 + i), -0.2 + 0.4 * ((i * 37) % 10) / 10 + (u - 0.5) * 0.5); return mix(NA, [0.6, 0.35, 0.2], u); } v.set(-1.6 + u * 3.2, -0.08 * Math.sin(u * 9 + i), 0.2 - 0.4 * ((i * 37) % 10) / 10 - (u - 0.5) * 0.5); return mix(AZ, NA, Math.max(0, Math.min(1, (u - 0.3) * 2))); })); cam.position.set(1.6, 1.1, 2.3); },
+    brisa(s) { s.add(caja(0.6, 0.3, 0.4, 0xe8f4ff, 0.9).translateX(-1.1)); rejilla(s);
+      s.add(nube(140, 0.08, (i, u, v) => { const a = i * 2.4; v.set(-0.8 + u * 2.6, 0.05 - u * 0.5 + Math.sin(u * 6 + a) * 0.12 * u, Math.cos(u * 5 + a) * 0.35 * u); return AZ.map(x => x * (1 - u * 0.7)); })); cam.position.set(0.4, 0.8, 2.6); },
+    muro(s) { const C = [[0.35, 0xd0694a, 0.10], [0.06, 0xb0b0b0, 0.08], [0.32, 0xc78a4c, 0.22]]; let x = -0.5; C.forEach(([w, c, o]) => { const m = velo(w, 1.1, 1.2, c, o); m.position.x = x + w / 2; s.add(m); const e = caja(w, 1.1, 1.2, c, 0.7); e.position.x = x + w / 2; s.add(e); x += w; });
+      s.add(nube(120, 0.08, (i, u, v) => { const y = ((i * 53) % 100) / 100 - 0.5, z = ((i * 29) % 100) / 100 - 0.5; const pasa = i % 7 === 0; const xx = pasa ? 1.4 - u * 2.9 : (u < 0.5 ? 1.4 - u * 2.6 : 0.1 + (u - 0.5) * 2.6); v.set(xx, y, z); const fr = Math.max(0, Math.min(1, (0.25 - xx) / 1.4)); return mix(NA, AZ, fr).map(k => k * (pasa ? 0.9 : 1 - Math.abs(u - 0.5))); })); cam.position.set(1.9, 0.7, 1.9); },
+    ventana(s) { for (let k = 0; k < 3; k++) { const p = caja(0.01, 1.1, 0.8, 0x9fdcff, 0.8); p.position.x = -0.2 + k * 0.18; s.add(p); const g = velo(0.005, 1.1, 0.8, 0x4aa8ff, 0.08); g.position.x = p.position.x; s.add(g); } s.add(caja(0.5, 1.22, 0.92, 0xf6b24a, 0.6));
+      const rayos = new THREE.Group(); for (let k = 0; k < 7; k++) { const g = new THREE.BufferGeometry().setFromPoints([V(-2, 1.2 - k * 0.1, -0.35 + k * 0.1), V(1.6, -0.5 - k * 0.1, -0.35 + k * 0.1)]); rayos.add(new THREE.Line(g, neon(0xffd46b, 0.5))); } s.add(rayos);
+      s.add(nube(90, 0.08, (i, u, v) => { const z = ((i * 31) % 100) / 100 * 0.7 - 0.35; if (i % 3) { v.set(1.3 - u * 1.2, ((i * 17) % 100) / 100 - 0.5, z); return NA.map(k => k * (1 - u)); } v.set(-1.8 + u * 3.2, 1.1 - u * 1.6, z); return AM; })); cam.position.set(1.8, 0.6, 2.0); },
+    fugas(s) { const h = new THREE.Group(); h.add(caja(1.6, 0.8, 1.0, 0xe8f4ff, 0.85)); const tj = new THREE.BufferGeometry().setFromPoints([V(-0.8, 0.4, 0.5), V(0, 0.85, 0.5), V(0.8, 0.4, 0.5), V(-0.8, 0.4, -0.5), V(0, 0.85, -0.5), V(0.8, 0.4, -0.5)]); tj.setIndex([0, 1, 1, 2, 3, 4, 4, 5, 1, 4]); h.add(new THREE.LineSegments(tj, neon(0xe8f4ff, 0.85))); h.position.y = -0.2; s.add(h);
+      const F = [V(0.8, 0.0, 0.2), V(-0.3, 0.2, 0.5), V(0.3, -0.5, -0.5), V(-0.8, -0.3, -0.1)]; F.forEach(p => { const r = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), new THREE.MeshBasicMaterial({ color: 0xff5a3a })); r.position.copy(p).add(V(0, -0.2, 0)); s.add(r); });
+      s.add(nube(120, 0.1, (i, u, v) => { const p = F[i % 4], d = V(Math.sign(p.x) * (Math.abs(p.x) > 0.7 ? 1 : 0), 0.3, Math.sign(p.z) * (Math.abs(p.z) > 0.4 ? 1 : 0)).normalize(); const a = i * 1.7; v.set(p.x + d.x * u * 0.9 + Math.sin(a + u * 6) * 0.08 * u, p.y - 0.2 + d.y * u * 0.9 + u * 0.3, p.z + d.z * u * 0.9 + Math.cos(a + u * 6) * 0.08 * u); return [0.8, 0.85, 0.95].map(k => k * (1 - u)); })); cam.position.set(2.0, 1.3, 2.2); },
+    bomba(s) { s.add(caja(0.9, 0.7, 0.4, 0xe8f4ff, 0.9)); const hel = new THREE.Group(); for (let k = 0; k < 4; k++) { const a = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.CircleGeometry(0.22, 3, k * Math.PI / 2, 0.6)), neon(0x6fd0ff, 0.9)); hel.add(a); } hel.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 40 }, (_, k) => V(0.26 * Math.cos(k / 40 * 6.283), 0.26 * Math.sin(k / 40 * 6.283), 0))), neon(0x6fd0ff, 0.6))); hel.position.z = 0.21; s.add(hel); s.userData.hel = hel;
+      s.add(nube(130, 0.08, (i, u, v) => { if (i % 2) { const a = u * 12 + i; v.set(-1.7 + u * 1.7, Math.sin(a) * 0.3 * (1 - u), Math.cos(a) * 0.3 * (1 - u) + 0.4); return AZ; } v.set(u * 1.8, 0.1 + Math.sin(u * 8 + i) * 0.06, -0.1 + ((i * 13) % 10) / 20 - 0.25); return mix(AZ, NA, Math.min(1, u * 2.5)); })); cam.position.set(0.6, 0.6, 2.4); },
+    confort(s) { const p = new THREE.Group(); const cuerpo = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.CapsuleGeometry(0.16, 0.5, 4, 10)), neon(0xffffff, 0.55)); p.add(cuerpo); const cab = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.SphereGeometry(0.12, 10, 8)), neon(0xffffff, 0.55)); cab.position.y = 0.48; p.add(cab); p.position.y = -0.15; s.add(p); s.add(caja(2.2, 1.3, 1.8, 0x6fd0ff, 0.3)); rejilla(s);
+      s.add(nube(150, 0.07, (i, u, v) => { const a = (i / 150) * 6.283 * 7, r = 1.05 - u * 0.85; v.set(Math.cos(a) * r * 0.95, ((i * 41) % 100) / 100 * 1.0 - 0.55, Math.sin(a) * r * 0.8); return mix(AM, NA, u).map(k => k * (0.3 + u)); })); cam.position.set(1.9, 0.9, 2.1); }
+  };
+  function bucle() { if (!vivo || !R.domElement.isConnected) { vivo = false; return; } const now = performance.now(), dt = Math.min(0.05, (now - t0) / 1000); t0 = now; pul = Math.max(0, pul - dt * 0.8);
+    const w = R.domElement.clientWidth | 0, h = R.domElement.clientHeight | 0; if (w && (R.domElement.width !== Math.round(w * R.getPixelRatio()))) { R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    const vel = 0.25 * (1 + pul * 3); sc.traverse(o => o.userData.tic && o.userData.tic(dt, vel)); if (sc.userData.hel) sc.userData.hel.rotation.z -= dt * (4 + pul * 20);
+    sc.rotation.y = Math.sin(now / 4000) * 0.35; cam.lookAt(0, 0, 0); R.render(sc, cam); requestAnimationFrame(bucle); }
+  window.MINI3D = {
+    show(host, v) { if (!ESC[v] || matchMedia('(prefers-reduced-motion: reduce)').matches && false) return; if (v !== cur) { if (sc) sc.traverse(o => { o.geometry && o.geometry.dispose(); o.material && o.material.dispose && o.material.dispose(); }); sc = new THREE.Scene(); ESC[v](sc); cam.position.multiplyScalar(0.8); sc.add(nube(50, 0.03, (i, u, v) => { const a = i * 2.39996; v.set(Math.cos(a) * (1.2 + (i % 7) * 0.2), ((i * 61) % 100) / 60 - 0.8 + u * 0.3, Math.sin(a) * (1.2 + (i % 5) * 0.25)); return [0.35, 0.6, 0.8].map(k => k * Math.sin(u * 3.14)); })); cur = v; }
+      host.appendChild(R.domElement); if (!vivo) { vivo = true; t0 = performance.now(); requestAnimationFrame(bucle); } },
+    pulso() { pul = 1; }, escenas: () => Object.keys(ESC), activo: () => vivo, actual: () => cur };
+}
 function iniciar3D(THREE, AD) {
+  try { mini3D(THREE); } catch (e) { console.warn(e); }
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   if (!renderer.getContext()) throw new Error('sin contexto WebGL');
   const dprBase = () => LIGERO ? Math.min(devicePixelRatio, 1) * 0.8 : Math.min(devicePixelRatio, 2); renderer.setPixelRatio(dprBase()); renderer.setSize(innerWidth, innerHeight); renderer.shadowMap.enabled = !LIGERO; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
