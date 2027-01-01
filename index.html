@@ -78,6 +78,18 @@ body.sinTit #tele{display:none!important} #tele{display:none!important} /* v0.5.
 .q{background:var(--card2);border-radius:12px;padding:12px;margin:12px 0}
 .q button{display:block;width:100%;text-align:left;margin-top:6px;background:var(--card);padding:8px 12px}
 .q button.ok{background:#245236}.q button.ko{background:#5d2725}
+/* v0.5.14 (Andreu, lote 24): cadena de preguntas cortas por nivel */
+.cad{margin:6px 0 14px;padding:14px;border-radius:16px;background:var(--card);border:1px solid rgba(240,138,44,.45)}
+.cad-top{display:flex;justify-content:space-between;align-items:center;font:800 11px system-ui;letter-spacing:.14em;text-transform:uppercase;color:#f6b24a;margin-bottom:8px}
+.cad-pts{display:flex;gap:5px}.cad-pts i{width:8px;height:8px;border-radius:50%;background:var(--line)}.cad-pts i.on{background:#f08a2c;width:18px;border-radius:4px}.cad-pts i.ya{background:var(--ok)}
+.cad-p{font:800 17px/1.35 system-ui,sans-serif;margin:2px 0 10px}
+.cad button.op{display:block;width:100%;text-align:left;margin-top:7px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);font:600 14.5px system-ui,sans-serif;cursor:pointer;transition:background .15s,transform .1s}
+.cad button.op:hover{border-color:#f08a2c}.cad button.op.ok{background:#245236;border-color:var(--ok)}.cad button.op.ko{background:#5d2725;border-color:var(--ko)}.cad button.op:disabled{cursor:default}
+.cad-e{margin-top:10px;font:500 14px/1.5 system-ui,sans-serif;animation:ppxW .4s ease-out}
+.cad-c{margin-top:8px;padding:9px 11px;border-radius:12px;background:rgba(111,207,143,.1);border-left:3px solid var(--ok);font:500 13.5px/1.5 system-ui,sans-serif}.cad-c b{color:var(--ok)}
+.cad-a{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}.cad-a button{border-radius:999px;padding:8px 16px;font:800 13.5px system-ui;cursor:pointer;border:1px solid #f08a2c;background:transparent;color:#fff}.cad-a button.pri{background:#f08a2c;color:#1a120b}
+.cad-fin{text-align:center}.cad-fin .big{font-size:40px}.cad-fin ul{text-align:left;margin:8px 0 0;padding-left:18px;font:500 13.5px/1.55 system-ui}
+@keyframes ppxW{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 input[type=range]{width:100%;accent-color:var(--warm);height:32px}
 .seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1}.seg button[aria-pressed=true]{background:var(--cold);color:#06222e;font-weight:800}
 .out{font-size:15px;margin:10px 0 2px}
@@ -150,7 +162,7 @@ button,#bar,#bar *{-webkit-user-select:none;user-select:none;-webkit-touch-callo
 <body>
 <div id="app" aria-hidden="true"></div>
 <div id="bar">
- <div id="brand" title="Petit-Passiv Experience">Petit-Passiv<small>v0.5.13 · misión: la lista de pruebas de Petit-Passiv</small></div>
+ <div id="brand" title="Petit-Passiv Experience">Petit-Passiv<small>v0.5.14 · misión: la lista de pruebas de Petit-Passiv</small></div>
  <div id="prog" aria-live="polite"><span id="progt">🎯 0/34</span><i><b id="progb"></b></i></div>
  <button class="tb" id="bTour" title="Recorrido guiado">Recorrido</button>
  <button class="tb" id="bLista" title="Lista y plano">Lista</button>
@@ -288,6 +300,24 @@ const CONCEPTOS = [
       g.querySelector('#o2').textContent = fmt(v.p, 0) + ' W'; g.querySelector('#o4').textContent = fmt(v.pv, 0) + ' W'; barra(g.querySelector('#m2'), v.p / 300, v.p < 30 ? 'var(--ok)' : 'var(--warm)'); g.querySelector('#o3').textContent = st.modo ? '0 W (no hay)' : fmt(st.q * 0.24) + ' W';
       g.querySelectorAll('#modo button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.v === st.modo)); };
     g.querySelector('#q').oninput = e => { st.q = +e.target.value; up(); }; g.querySelector('#modo').onclick = e => { const b = e.target.closest('button'); if (b) { st.modo = +b.dataset.v; up(); } }; up(); return calc; }),
+  // v0.5.14 (Andreu, lote 24): PRUEBA de preguntas cortas encadenadas por nivel. «obvia»: la buena se reconoce fácil y pasa sola a la siguiente. En técnico, cada respuesta añade un consejo (recomendación general)
+  cadena: {
+    juego: [
+      { p: '¿Qué necesita una casa para que su aire esté siempre limpio?', o: ['Renovarlo de forma continua', 'Cerrarlo todo y no ventilar nunca', 'Poner más cojines'], obvia: true, e: 'Respiramos, cocinamos y nos duchamos: el aire se carga y hay que renovarlo.' },
+      { p: '¿Qué hace el ComfoAir, la caja blanca de arriba?', o: ['Saca el aire usado y mete aire nuevo', 'Enfría la nevera', 'Da la hora'], obvia: true, e: 'Es el recuperador de calor: la «nariz y los pulmones» de la casa.' },
+      { p: '¿Por dónde sale el aire nuevo hacia la casa?', o: ['Por su lado derecho: es la brisa azulada que ves', 'Por el suelo del baño', 'Por la lámpara'], e: 'Sale directo a la estancia, sin conductos de impulsión: el loft es un solo espacio pequeño.' },
+      { p: 'El aire que sale de casa está calentito. ¿Qué hace el ComfoAir con ese calor?', o: ['Se lo pasa al aire que entra', 'Lo tira a la calle sin más', 'Lo guarda en una caja'], e: '¡Eso es recuperar calor! Los dos aires no se mezclan: solo pasa el calor de uno a otro.' }],
+    explico: [
+      { p: '¿Por qué una casa muy hermética necesita ventilación mecánica?', o: ['Porque ya no entra aire por las rendijas y hay que renovarlo de forma controlada', 'Porque hace más calor dentro', 'No la necesita: basta con la puerta'], e: 'La hermeticidad evita corrientes y pérdidas; la ventilación pone el aire nuevo que necesitas, cuando y por donde toca.' },
+      { p: 'En el intercambiador, ¿se mezclan el aire que sale y el que entra?', o: ['No: van por vías separadas y solo pasa el calor', 'Sí, se mezclan para templarse', 'Solo se mezclan en verano'], e: 'Circulan por láminas finas separadas. En el ensayo del equipo se comprueba además si hay una pequeña fuga interna.' },
+      { p: '¿De dónde saca el aire usado?', o: ['Del baño, donde se generan humedad y olores', 'Del dormitorio, para que duermas mejor', 'Directamente de la calle'], e: 'Por una rejilla del techo y un conducto de 12 × 4 cm escondido en la pared. Míralo con 🩻 Rayos X.' },
+      { p: '¿El recuperador sustituye a la calefacción?', o: ['No: reduce mucho lo que se pierde al ventilar, pero la casa tiene su aerotermia', 'Sí, calienta toda la casa él solo', 'Solo si hace sol'], e: 'Es ventilación eficiente, no una calefacción. En verano también ayuda: el aire interior más fresco templa el que entra.' }],
+    tecnico: [
+      { p: 'El certificado PHI del ComfoAir 70 indica η<sub>HR</sub> = 85 %. ¿Qué significa?', o: ['Que en ensayo recupera el 85 % del calor, con las correcciones del método PHI', 'Que gasta un 85 % menos de electricidad', 'Que filtra el 85 % del polvo'], e: 'Es la recuperación de calor efectiva medida con el método de ensayo del Passivhaus Institut (certificado 0826vs03). No es una medida en esta casa.', c: 'Para comparar equipos, usa el η<sub>HR</sub> certificado por el PHI y no el dato de catálogo: el método PHI aplica las mismas reglas a todos y los hace comparables.' },
+      { p: '¿Qué rango de caudal continuo tiene certificado?', o: ['15-25 m³/h', '60-120 m³/h', '100-200 m³/h'], e: 'Certificado PHI: 15-25 m³/h en continuo; hasta 40 m³/h solo a demanda, de forma puntual.', c: 'Elige un equipo que trabaje la mayor parte del tiempo dentro de su rango continuo certificado: es donde se garantizan la eficiencia y el consumo ensayados. El punto de partida es el caudal del PHPP, contrastado con la ficha del fabricante.' },
+      { p: 'Su potencia eléctrica específica es 0,24 Wh/m³. A 25 m³/h, ¿cuánto consume el ventilador?', o: ['≈ 6 W', '≈ 60 W', '≈ 600 W'], e: '0,24 Wh/m³ · 25 m³/h = 6 W (valor de ensayo del certificado).', c: 'Aquí está la ventaja: con 0 °C fuera y 20 °C dentro, a 25 m³/h el modelo didáctico (η<sub>t</sub> = 0,85 hipotética) recupera unos 145 W de calor gastando unos 6 W eléctricos. Por eso merece la pena un buen ventilador y un buen intercambiador.' },
+      { p: 'Es un equipo entálpico: recupera también humedad (η<sub>x</sub> = 64 % en ensayo). ¿Qué aporta en invierno?', o: ['Evita que el aire interior se quede demasiado seco', 'Provoca condensaciones en las ventanas', 'No aporta nada'], e: 'Devuelve al aire nuevo parte de la humedad del aire extraído. El 64 % es de ensayo; en uso real depende del clima, el caudal y la ocupación.', c: 'Recomendación general: en casas pequeñas, con poca ocupación o en climas secos en invierno, el recuperador entálpico suele mejorar el confort. Si la casa genera mucha humedad, valóralo con el proyectista.' }],
+    valor: ['Aire limpio y renovado todo el día, también con las ventanas cerradas.', 'Mucho menos calor perdido al ventilar: la calefacción trabaja menos.', 'Parte del polvo y el polen se queda en el filtro.', 'Humedad interior más estable (equipo entálpico).', 'Mantenimiento: revisar y cambiar los filtros según indique el fabricante.'] },
   explico: `<canvas class="anim" data-anim="intercambiador"></canvas>
 <p>Una casa muy hermética necesita ventilar siempre, aunque esté todo cerrado. Si lo haces abriendo la ventana en invierno, entra aire limpio pero también frío.</p>
 <p>El recuperador saca el aire usado de casa y mete aire nuevo de la calle. Dentro tiene un intercambiador de láminas finas: <b>los dos aires circulan por vías separadas</b> y el calor pasa del que sale al que entra (en ensayo se mide si hay una pequeña fuga interna).</p>
@@ -426,11 +456,34 @@ function abrir(c, modo = 'juego') {
   if (!estado.visto[c.id]) { estado.visto[c.id] = Date.now(); guarda(); progreso(); }
   pestaña(modo); setTimeout(() => $('#tabs button[aria-selected=true]').focus({ preventScroll: true }), 350); if (window.PP3D) PP3D.pausa(true);
 }
+// v0.5.14 (Andreu, lote 24): cadena de preguntas cortas: respondes, aprendes y avanzas; la explicación completa queda debajo
+function cadena(body, c, m) { const L = c.cadena && c.cadena[m]; if (!L) return; const resto = document.createElement('div'); while (body.firstChild) resto.appendChild(body.firstChild); resto.hidden = true;
+  const box = document.createElement('div'); box.className = 'cad'; body.append(box, resto); let i = 0, bien = 0;
+  const NIV = { juego: 'Juego · muy fácil', explico: 'Te lo explico', tecnico: 'Súper técnico · con consejos' };
+  const mezcla = (o, k) => { const idx = o.map((_, j) => j); const r = (k * 7 + o.length) % o.length; return idx.map(j => idx[(j + r) % o.length]); };
+  const verResto = () => { resto.hidden = false; if (m === 'explico') resto.querySelectorAll('canvas.anim').forEach(animar); };
+  function fin() { box.innerHTML = ''; box.classList.add('cad-fin'); const d = document.createElement('div'); d.innerHTML = `<div class="big">${bien === L.length ? '🌟' : '👏'}</div><div class="cad-p">${bien} de ${L.length} a la primera</div><div style="font:500 14px system-ui;opacity:.85">${m === 'tecnico' ? 'Ya tienes la visión técnica y los consejos.' : m === 'explico' ? 'Ya sabes el porqué. ¿Te atreves con el nivel Súper técnico?' : '¡Genial! Cuando quieras, prueba «Te lo explico».'}</div>`; box.appendChild(d);
+    if (m === 'tecnico' && c.cadena.valor) { const v = document.createElement('div'); v.className = 'cad-c'; v.style.textAlign = 'left'; v.innerHTML = '<b>⭐ Lo que aporta a tu casa</b><ul></ul>'; for (const t of c.cadena.valor) { const li = document.createElement('li'); li.textContent = t; v.querySelector('ul').appendChild(li); } box.appendChild(v); }
+    const a = document.createElement('div'); a.className = 'cad-a'; a.style.justifyContent = 'center'; const sig = { juego: 'explico', explico: 'tecnico' }[m];
+    if (sig) { const b = document.createElement('button'); b.className = 'pri'; b.textContent = sig === 'explico' ? 'Te lo explico ›' : 'Súper técnico ›'; b.onclick = () => pestaña(sig); a.appendChild(b); }
+    const r = document.createElement('button'); r.textContent = '↻ Repetir'; r.onclick = () => pestaña(m); a.appendChild(r); box.appendChild(a); verResto(); }
+  function pinta() { if (i >= L.length) return fin(); const q = L[i]; box.innerHTML = ''; let primera = true;
+    const top = document.createElement('div'); top.className = 'cad-top'; top.innerHTML = `<span>${NIV[m]}</span><span class="cad-pts">${L.map((_, k) => `<i class="${k < i ? 'ya' : k === i ? 'on' : ''}"></i>`).join('')}</span>`; box.appendChild(top);
+    const p = document.createElement('div'); p.className = 'cad-p'; p.innerHTML = q.p; box.appendChild(p);
+    const bs = mezcla(q.o, i + m.length).map(j => { const b = document.createElement('button'); b.className = 'op'; b.textContent = q.o[j]; b.dataset.j = j; box.appendChild(b); return b; });
+    const res = () => { const e = document.createElement('div'); e.className = 'cad-e'; e.innerHTML = q.e; box.appendChild(e); if (q.c) { const k = document.createElement('div'); k.className = 'cad-c'; k.innerHTML = '<b>💡 Consejo</b> · ' + q.c; box.appendChild(k); } };
+    bs.forEach(b => b.onclick = () => { const ok = +b.dataset.j === 0; b.classList.add(ok ? 'ok' : 'ko'); if (!ok) { primera = false; b.disabled = true; if (box.querySelector('.cad-e')) return; const e = document.createElement('div'); e.className = 'cad-e'; e.textContent = 'Casi… prueba otra.'; box.appendChild(e); return; }
+      if (primera) bien++; bs.forEach(x => x.disabled = true); const skp = box.querySelector('.cad-skip'); if (skp) skp.remove(); box.querySelector('.cad-e') && box.querySelector('.cad-e').remove();
+      if (q.obvia) { const e = document.createElement('div'); e.className = 'cad-e'; e.innerHTML = '✅ ¡Claro! ' + q.e; box.appendChild(e); setTimeout(() => { i++; pinta(); }, 1700); return; }
+      res(); const a = document.createElement('div'); a.className = 'cad-a'; const n = document.createElement('button'); n.className = 'pri'; n.textContent = i < L.length - 1 ? 'Siguiente ›' : 'Terminar ›'; n.onclick = () => { i++; pinta(); }; a.appendChild(n); box.appendChild(a); n.focus({ preventScroll: true }); });
+    const sk = document.createElement('div'); sk.className = 'cad-a cad-skip'; sk.style.justifyContent = 'flex-start'; const s2 = document.createElement('button'); s2.textContent = 'Saltar preguntas ↓'; s2.style.cssText = 'border:0;padding:4px 0;font:600 12px system-ui;opacity:.6;background:transparent;color:#fff;cursor:pointer'; s2.onclick = () => { box.remove(); verResto(); }; sk.appendChild(s2); box.appendChild(sk); }
+  pinta(); }
 function pestaña(m) {
   modoActual = m; document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.m === m)); body.scrollTop = 0;
   if (m === 'juego') abierto.juego(body);
-  else if (m === 'explico') { body.innerHTML = abierto.explico + `<p class="note">Fase 4: vídeo corto con locución. Texto en borrador para revisión de ChatGPT.</p>`; body.querySelectorAll('canvas.anim').forEach(animar); }
+  else if (m === 'explico') { body.innerHTML = abierto.explico + `<p class="note">Fase 4: vídeo corto con locución. Texto en borrador para revisión de ChatGPT.</p>`; if (!abierto.cadena) body.querySelectorAll('canvas.anim').forEach(animar); }
   else { body.innerHTML = abierto.tecnico + preguntasHTML(abierto); activaPreguntas(body, abierto); }
+  cadena(body, abierto, m);
 }
 function cerrar() { panel.classList.remove('on'); panel.setAttribute('aria-hidden', 'true'); abierto = null; if (window.PP3D) PP3D.pausa(false); }
 $('#tabs').onclick = e => { const b = e.target.closest('button'); if (b && abierto) pestaña(b.dataset.m); };
